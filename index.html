@@ -49,6 +49,7 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:12px}#shelf div{text-align:center;font-size:14px}#shelf svg{width:68px;margin:0 auto 4px}
 .tog{display:flex;justify-content:space-between;align-items:center;min-height:44px}.tog input{width:26px;height:26px;accent-color:var(--t)}
 #v-ja summary{min-height:44px;align-content:center;cursor:pointer;font-weight:800}#v-ja details p{font-size:15px;color:var(--mu)}#v-ja textarea{width:100%;margin:10px 0;font:16px/1.4 monospace;background:var(--bg);border:2px solid var(--l);border-radius:12px;padding:10px}.bs{display:flex;flex-wrap:wrap;gap:10px 8px;padding-bottom:6px}.st{color:var(--tt)!important;margin-top:6px}
+.cp{--c:var(--t);--d:var(--td)}#xlogmsg{text-align:center;min-height:22px;margin-bottom:10px}
 .cr{font-size:14px;color:var(--mu);font-weight:500}.cr p{margin-bottom:8px}.cr a{color:inherit}
 </style>
 <header id="top"><div class="w" id="stats"></div></header>
@@ -61,7 +62,7 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 <div class="card"><h3>Tento týden</h3><div id="week"></div></div>
 <div class="card"><h3>Moje darumy</h3><div id="shelf"></div></div>
 <div class="card"><label class="tog">Ukazovat u slovíček latinku<input type="checkbox" id="romaji"></label></div>
-<details class="card"><summary>Protokol pro kontrolu od Claude</summary><p>Zkopíruj protokol posledních pokusů a vlož ho do chatu. Obsahuje tvary tvých tahů, chyby a čas, nic osobního.</p><textarea id="xlogcode" rows="3" readonly aria-label="Protokol pro Claude" spellcheck="false"></textarea><div class="bs"><button class="sm" id="xlog">Zkopírovat protokol</button><button class="sm" id="xlogdl">Stáhnout soubor</button></div><p class="st" id="xlogmsg" role="status"></p></details>
+<button class="big3 cp" id="xlog">Zkopírovat protokol pro Claude</button><textarea id="xlogcode" rows="3" readonly hidden aria-label="Protokol pro Claude" spellcheck="false"></textarea><p class="st" id="xlogmsg" role="status"></p>
 <details class="card"><summary>Přenést postup do jiného zařízení</summary><p>Zkopíruj kód, na druhém zařízení ho sem vlož a načti. Novější výsledky zůstanou zachované.</p><textarea id="xcode" rows="3" aria-label="Kód s postupem" spellcheck="false"></textarea><div class="bs"><button class="sm" id="xcopy">Zkopírovat můj postup</button><button class="sm" id="xload">Načíst vložený kód</button></div><p class="st" id="xmsg" role="status"></p></details>
 <div class="cr"><p id="sync">Postup se ukládá v tomto prohlížeči.</p><p>Tahy: <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. Hlas je syntetický: Open JTalk, HTS Voice „Mei“, Nagoya Institute of Technology, CC BY 3.0. Pomůcky ke znakům jsou jen paměťové háčky, nepopisují skutečný původ znaků.</p></div></div>
 </main>
