@@ -50,7 +50,7 @@ section{padding:34px 0 0}section h2{font-size:27px}
 #themes .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#1b2559;padding:8px 3px 7px}
 #themes h3{font-size:19px}#themes .jp{font-size:17px}
 footer{padding:36px 0 40px;font-size:14px;display:grid;gap:12px;max-width:68ch}footer a{color:inherit}
-#xfer summary{font-weight:700;min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:16px}#xfer textarea{width:100%;margin:10px 0;font:16px/1.4 monospace;background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:8px}#xfer div{display:flex;flex-wrap:wrap;gap:8px}#xfer button{background:var(--paper);min-height:44px;padding:6px 14px;border-radius:7px;font-weight:700;font-size:15px}#xmsg{font-weight:700;margin-top:8px}
+#xfer summary,#xlogd summary{font-weight:700;min-height:44px;display:list-item;align-content:center;cursor:pointer;font-size:16px}#xfer textarea,#xlogd textarea{width:100%;margin:10px 0;font:16px/1.4 monospace;background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:8px}#xfer div,#xlogd div{display:flex;flex-wrap:wrap;gap:8px}#xfer button,#xlogd button{background:var(--paper);min-height:44px;padding:6px 14px;border-radius:7px;font-weight:700;font-size:15px}#xmsg,#xlogmsg{font-weight:700;margin-top:8px}
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:700}.tog input{width:24px;height:24px;accent-color:#2a8c96}
 </style>
 <header id="top" class="wrap"><h1>Fude</h1><div id="week" role="img"></div></header>
@@ -62,6 +62,7 @@ footer{padding:36px 0 40px;font-size:14px;display:grid;gap:12px;max-width:68ch}f
 <footer><label class="tog"><input type="checkbox" id="romaji">Ukazovat u slovíček latinku</label>
 <p id="sync">Postup se ukládá v tomto prohlížeči.</p>
 <details id="xfer"><summary>Přenést postup do jiného zařízení</summary><p>Zkopíruj kód, na druhém zařízení ho sem vlož a načti. Novější výsledky zůstanou zachované.</p><textarea id="xcode" rows="3" aria-label="Kód s postupem" spellcheck="false"></textarea><div><button id="xcopy">Zkopírovat můj postup</button><button id="xload">Načíst vložený kód</button></div><p id="xmsg" role="status"></p></details>
+<details id="xlogd"><summary>Protokol pro kontrolu od Claude</summary><p>Zkopíruj protokol posledních pokusů a vlož ho do chatu. Obsahuje tvary tvých tahů, chyby a čas, nic osobního.</p><textarea id="xlogcode" rows="3" readonly aria-label="Protokol pro Claude" spellcheck="false"></textarea><div><button id="xlog">Zkopírovat protokol</button><button id="xlogdl">Stáhnout soubor</button></div><p id="xlogmsg" role="status"></p></details>
 <p>Tahy: <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. Hlas je syntetický: Open JTalk, HTS Voice „Mei“, Nagoya Institute of Technology, CC BY 3.0. Pomůcky ke znakům jsou jen paměťové háčky, nepopisují skutečný původ znaků.</p></footer>
 </main></div>
 

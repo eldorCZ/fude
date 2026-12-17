@@ -34,6 +34,11 @@ const IV=[1,3,7,14,30];
 const due=()=>Object.keys(st.i).filter(k=>ALL[k]&&st.i[k].d<=today());
 const done=l=>l.filter(x=>st.i[x.key]?.s>0).length/l.length;
 
+/* ---------- protokol pro kontrolu ---------- */
+const LG='fude-log-v1';let lg=[],t0=0,errs=[];try{lg=JSON.parse(localStorage.getItem(LG)||'[]')}catch(e){}
+const red=p=>p.filter((_,i)=>i%2===0||i===p.length-1).map(q=>[Math.round(q[0]),Math.round(q[1])]);
+const slog=()=>{lg=lg.slice(-150);lg.forEach((x,i)=>{if(i<lg.length-12){delete x.s;(x.e||[]).forEach(q=>delete q.p)}});try{localStorage.setItem(LG,JSON.stringify(lg))}catch(e){}};
+
 /* ---------- přehled ---------- */
 const strip=p=>`<span class="strip" role="img" aria-label="Zpaměti ${Math.round(p*100)} %"><i style="width:${p*100}%"></i></span>`;
 let heroT=[];
@@ -86,7 +91,7 @@ const say=x=>{const b=window.CLIPS?.[x.t==='k'?x.h:x.j];if(!b)return;say.a?.paus
 function start(l,rev){list=l;ix=0;review=rev;$('home').hidden=true;$('prac').hidden=false;scrollTo(0,0);kan=false;
  if(!rev){const i=l.findIndex(x=>!(st.i[x.key]?.s>0));ix=i<0?0:i}load()}
 function load(){if(it().j===it().k)kan=false;if(review)kan=!!it().jk;open()}
-function open(m){res='';mode=m??(review||st.i[key()]?.s>0?2:0);$('typew').hidden=true;$('typed').value='';reset();msg(mode===2?'Napiš to bez předlohy.':'Začni u červené tečky.')}
+function open(m){t0=Date.now();errs=[];res='';mode=m??(review||st.i[key()]?.s>0?2:0);$('typew').hidden=true;$('typed').value='';reset();msg(mode===2?'Napiš to bez předlohy.':'Začni u červené tečky.')}
 function reset(){stopAn();cells=chars().map(()=>[]);cur=0;miss=0;row=0;fin=false;$('stamp').toggleAttribute('hidden',true);draw()}
 const msg=t=>$('msg').textContent=t;
 function stopAn(){anT.forEach(clearTimeout);anT=[];showing=false}
@@ -113,7 +118,7 @@ function finish(){fin=true;const k=key(),o=st.i[k],t=today();st.d[t]=(st.d[t]||0
  else{const total=chars().reduce((a,c)=>a+S[c].length,0),good=miss<=Math.max(1,Math.floor(total/6));
   if(good){let s=o?.s||0,d=o?.d||0;if(!s||d<=t){s=Math.min(s+1,5);d=t+IV[s-1]}st.i[k]={s,d,t:Date.now()};const z=d-t;res='ok';$('stamp').toggleAttribute('hidden',false);msg((miss?'Dobře, jen s jednou či dvěma opravami. ':'Bez chyby. ')+(z===1?'Vrátí se zítra.':`Vrátí se za ${plur(z,'den','dny','dní')}.`))}
   else{st.i[k]={s:0,d:t+1,t:Date.now()};res='bad';msg(`${plur(miss,'oprava','opravy','oprav')}. Ještě to nesedí, zkus to hned znovu. Vrátí se i zítra.`)}}
- save();say(it());draw()}
+ lg.push({t:Date.now(),k:key(),m:mode,r:mode<2?'trace':res,x:miss,ms:Date.now()-t0,s:cells.map(c=>c.map(p=>red(resample(p).p))),e:errs});slog();save();say(it());draw()}
 function accept(p){const cs=chars();cells[cur].push(p);row=0;msg('');
  if(cells[cur].length===S[cs[cur]].length){const nx=cells.findIndex((x,i)=>x.length<S[cs[i]].length);if(nx<0){finish();return}draw();const at=ix;anT.push(setTimeout(()=>{if(ix===at&&!fin){cur=nx;draw()}},450))}else draw()}
 function hint(all){if(fin)return;stopAn();draw();const c=chars()[cur],n=cells[cur].length;if(n>=S[c].length)return;if(mode===2)miss+=all?2:0;
@@ -123,7 +128,7 @@ const at=e=>{const r=$('pad').getBoundingClientRect();return[(e.clientX-r.left)/
 $('pad').addEventListener('pointerdown',e=>{if(pts||fin||e.button)return;e.preventDefault();if(showing){stopAn();draw()}if(cells[cur].length>=S[chars()[cur]].length)return;pts=[at(e)];pid=e.pointerId;try{$('pad').setPointerCapture(pid)}catch(x){}});
 $('pad').addEventListener('pointermove',e=>{if(!pts||e.pointerId!==pid)return;for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=at(q);if(dist(p,pts.at(-1))>.7)pts.push(p)}$('live').setAttribute('d',brush(pts))});
 const up=e=>{if(!pts||e.pointerId!==pid)return;const p=pts;pts=null;if(e.type==='pointercancel'||p.length<3){draw();if(p.length<3)msg('Táhni prstem nebo perem, ťuknutí nestačí.');return}
- const r=judge(p,chars()[cur],cells[cur].length);if(!r)return accept(p);miss++;row++;msg(r);draw();const b=document.createElementNS(NS,'path');b.setAttribute('class','bad');b.setAttribute('d',brush(p));$('pad').append(b);if(row>=2)anT.push(setTimeout(()=>hint(false),450))};
+ const r=judge(p,chars()[cur],cells[cur].length);if(!r)return accept(p);miss++;row++;errs.push({c:cur,n:cells[cur].length,w:r,p:red(resample(p).p)});msg(r);draw();const b=document.createElementNS(NS,'path');b.setAttribute('class','bad');b.setAttribute('d',brush(p));$('pad').append(b);if(row>=2)anT.push(setTimeout(()=>hint(false),450))};
 $('pad').addEventListener('pointerup',up);$('pad').addEventListener('pointercancel',up);
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.m)};
 $('thumbs').onclick=e=>{const b=e.target.closest('button');if(b){stopAn();cur=+b.dataset.c;draw()}};
@@ -144,6 +149,13 @@ $('romaji').onchange=e=>{st.o={...st.o,romaji:e.target.checked,t:Date.now()};sav
 let sy=0;
 $('xcopy').onclick=async()=>{const t=JSON.stringify(st);$('xcode').value=t;try{await navigator.clipboard.writeText(t);$('xmsg').textContent='Zkopírováno.'}catch(e){$('xcode').select();$('xmsg').textContent='Kód je v poli, zkopíruj ho ručně.'}};
 $('xload').onclick=()=>{try{const b=JSON.parse($('xcode').value);if(!b||typeof b.i!=='object')throw 0;merge(st,b);save();home();$('xcode').value='';$('xmsg').textContent='Postup je načtený.'}catch(e){$('xmsg').textContent='Tohle není platný kód. Zkopíruj ho na druhém zařízení znovu celý.'}};
+const nm=k=>{const x=ALL[k];return x?(x.t==='k'?(x.kat?x.ch:x.h):k.startsWith('j:')?x.j:x.k):k};
+const dlFile=async(name,data)=>{try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:name,data});return 1}}catch(e){}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();return 1}catch(e){return 0}};
+const protocol=()=>{const L=lg.slice(-12),t=today(),wk=Object.entries(st.i).filter(([k])=>ALL[k]).map(([k,v])=>[nm(k),v.s,v.d-t]);
+ const tx=[`PROTOKOL FUDE ${new Date().toLocaleDateString('cs-CZ')}, posledních ${L.length} pokusů`,...L.map(e=>`${nm(e.k)} · ${['obtahování','jen začátky','zpaměti'][e.m]} · ${e.r==='ok'?'ok':e.r==='bad'?'ŠPATNĚ':'bez hodnocení'} · opravy ${e.x} · ${Math.round(e.ms/1000)} s${e.e?.length?' · '+e.e.map(q=>`znak ${q.c+1} tah ${q.n+1}: ${q.w}`).join(' | '):''}`),'','Slabé položky (stupeň 0 až 1): '+(wk.filter(w=>w[1]<=1).map(w=>w[0]+' (stupeň '+w[1]+')').join(', ')||'žádné')].join('\n');
+ return tx+'\n\nJSON:\n'+JSON.stringify({v:1,pozn:'s = tahy po znacích, body [x,y] 0-109; e = odmítnuté tahy; i = [položka, stupeň 0-5, dní do opakování]',l:L,i:wk})};
+$('xlog').onclick=async()=>{const t=protocol();$('xlogcode').value=t;try{await navigator.clipboard.writeText(t);$('xlogmsg').textContent='Zkopírováno. Vlož to do chatu.'}catch(e){$('xlogcode').select();$('xlogmsg').textContent='Protokol je v poli, zkopíruj ho ručně.'}};
+$('xlogdl').onclick=async()=>{const ok=await dlFile('fude-protokol-'+new Date().toISOString().slice(0,10)+'.json',protocol());$('xlogmsg').textContent=ok?'Pokus o stažení proběhl. Když se nic neuloží, použij kopírování.':'Stažení tady nejde, použij kopírování.'};
 const go=h=>{if(location.hash.slice(1)===h||(!h&&!location.hash))route();else location.hash=h||'prehled'};
 function route(){stopAn();if(!$('home').hidden)sy=scrollY;const h=location.hash.slice(1);if(LES[h])return start(LES[h],false);
  if(h==='opakovani'){const q=due().map(k=>ALL[k]).sort(()=>Math.random()-.5);if(q.length)return start(q,true)}
