@@ -1,7 +1,8 @@
-# Hlas Mei pro věty ze scének (lines.js). Spustit z kořene po přidání scény do lessons.js. Potřebuje pyopenjtalk a ffmpeg.
+# Hlas Mei pro věty ze scének, příběhů a Teorie (lines.js). Spustit z kořene po přidání scény do lessons.js. Potřebuje pyopenjtalk a ffmpeg.
 import json,re,subprocess,base64,numpy as np,pyopenjtalk
 src=open('lessons.js',encoding='utf8').read()
-L=set(re.findall(r'\["[ab]",\s*"([^"]+)"',src))
+L=set(re.findall(r'\["[abs]",\s*"([^"]+)"',src))
+L|={t for t in re.findall(r"\['([^'\]]+)','[^']*','[^']*'\]",src) if '…' not in t}  # věty z Teorie (g), pro poslech na procházku
 A={}
 for t in sorted(L):
     if '＊' in t: continue
