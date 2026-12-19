@@ -21,6 +21,16 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 .sm{min-height:46px;padding:4px 15px;border-radius:13px;background:var(--p);border:2px solid var(--l);--d:var(--edge);box-shadow:0 4px 0 var(--d);font-size:15px;font-weight:800;white-space:nowrap}.sm:disabled{color:var(--mu)}
 .seg{display:flex;gap:4px;background:var(--p);border-radius:14px;padding:4px}.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:800;font-size:15px;color:var(--mu);padding:4px 8px}.seg button[aria-pressed=true]{background:var(--l);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gap{display:inline-block;min-width:1.5em;margin:0 2px;border-bottom:3px solid var(--y);color:var(--y);text-align:center}
+.lh.tl{background:var(--y);box-shadow:0 5px 0 #9c7a0e;color:#2a2108}
+.tst .node .disc{--n:var(--y)}.tst .node.off .disc{--n:#3b3353}
+.tst .node.now{--n:var(--y);--d:#9c7a0e}.tst .node.now .ico{stroke:#2a2108}
+.tinfo{position:absolute;left:calc(50% + 2px);right:0;font-size:15px;line-height:1.35;color:var(--mu)}
+.les.lock .node{opacity:.5}.les.lock .node .disc{filter:grayscale(1)}
+.pairb{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:16px;background:var(--p);border:2px solid var(--l);border-bottom-width:6px;border-radius:18px;padding:12px 14px;text-align:left;font-size:15px;color:var(--mu)}
+.pairb>.jp{flex:none;font-size:34px;color:var(--ink);white-space:nowrap}.pairb i{font-style:normal;color:var(--l);margin:0 2px}
+.pairb strong{display:block;font-size:18px;color:var(--ink)}
+.opts .opt.pr{font-size:72px;min-height:140px;line-height:1}
 </style></head><body>
 <div id="tabs">
 <style>
@@ -70,7 +80,7 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 <main class="w">
 <h1 hidden>Fude</h1>
 <div id="v-cesta"></div>
-<div id="v-znaky" hidden><h2 class="tt">Znaky</h2><div class="seg" id="script" style="margin-bottom:16px"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div><div id="rows"></div></div>
+<div id="v-znaky" hidden><h2 class="tt">Znaky</h2><div id="pairs"></div><div class="seg" id="script" style="margin-bottom:16px"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div><div id="rows"></div></div>
 <div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><h3 class="st2">Moje sady</h3><div id="sets"></div><h3 class="st2">Témata</h3><div id="themes"></div></div>
 <div id="v-ja" hidden><h2 class="tt">Já</h2>
 <div class="card"><h3>Dovednosti</h3><p class="xpt" id="xpt"></p><div id="skills"></div></div><div class="card"><h3>Tento týden</h3><div id="week"></div></div>

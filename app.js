@@ -18,9 +18,22 @@ for(const s of 'hk')ROWS.forEach(([c],i)=>LES[s+i]=[...c].map(x=>kItem(x,s==='k'
 THEMES.forEach(t=>LES[t[0]]=W.slice(t[3],t[4]).map(wItem));
 window.LESSONS.forEach(l=>LES['l'+l.n]=[...[...l.z].map(c=>kItem(c)),...l.s.map(j=>wItem(W.find(w=>w.j===j)))]);
 const ALL={};Object.values(LES).flat().forEach(x=>{ALL[x.key]=x;if(x.t==='w')ALL['j:'+x.j]={...x,jk:true}});
+/* částice: mezera ve větě z lekce. Na konci です buď か, nebo nic; uprostřed は, の, も */
+const NIC='bez částice',KNOWN=new Set([...W.map(w=>w.k),'わたし','＊']),CLOZE={},CRAW=[];
+window.LESSONS.forEach(l=>[...(l.g||[]).map(g=>[g[0],g[2]]),...(l.d||[]).map(d=>[d[1],d[2]])].forEach(([jp,cz])=>{if(jp.includes('…'))return;const tk=jp.split(' ').filter(Boolean);
+ tk.forEach((t,ti)=>{const b=t.replace(/[。、？！]+$/,''),tail=t.slice(b.length);let p=null,stem=b,mid=false;if(/ですか$/.test(b)){p='か';stem=b.slice(0,-1)}else if(/です$/.test(b))p=NIC;else if('はもの'.includes(b.slice(-1))&&KNOWN.has(b.slice(0,-1))){p=b.slice(-1);stem=b.slice(0,-1);mid=true}
+  if(p)CRAW.push({t:'c',key:'c:'+jp+'|'+ti,toks:tk,ti,stem,tail,p,mid,cz,src:jp,n:l.n,k:jp.replace(/ /g,'').replace('＊','…')})})}));
+const PIN={};CRAW.forEach(x=>{const q=x.mid?x.p:'end';if(x.p!==NIC)PIN[q]=Math.min(PIN[q]||1e9,x.n)});
+const midP=n=>['は','の','も'].filter(p=>PIN[p]<=n),endOk=n=>PIN.end<=n;
+window.LESSONS.forEach(l=>{const L=CRAW.filter(x=>x.n===l.n&&!ALL[x.key]&&(x.mid?midP(l.n).length>1:endOk(l.n))),nw=midP(l.n).at(-1),m=L.filter(x=>x.mid).sort((a,b)=>(b.p===nw)-(a.p===nw)),e=L.filter(x=>!x.mid),ek=e.filter(x=>x.p==='か'),en=e.filter(x=>x.p===NIC),E=[];while(ek.length||en.length){if(ek.length)E.push(ek.shift());if(en.length)E.push(en.shift())}
+ CLOZE[l.n]=[...m.slice(0,4),...E].slice(0,6);CLOZE[l.n].forEach(x=>ALL[x.key]=x)});
+const PN={'は':'は jako částice se čte wa a označuje téma věty','も':'も znamená také a nahrazuje は','の':'の spojuje dvě podstatná jména: A の B je B, které patří A','か':'か na konci dělá z věty otázku',[NIC]:'oznamovací věta končí です bez か'};
+/* podobné znaky, cvičí se ve dvojicích */
+const PAIRS=['さき','さち','ぬめ','ねれ','ねわ','れわ','るろ','はほ','ほま','けは','たな','あお','あめ','いり','いこ','こに','うつ','くへ','シツ','ソン','シン','ソリ','クタ','ウワ','コユ','チテ','ヌス','ノメ'];
+const TS=window.TESTS||[];
 
 /* ---------- ukládání: prohlížeč + účet ---------- */
-const LS=window.FUDE_LS||'fude-v1';let st={i:{},k:{},d:{},c:{},x:{},xd:{},sets:{},o:{romaji:true,script:'h',t:0}},db=null,doc=null,timer=0,busy=false;
+const LS=window.FUDE_LS||'fude-v1';let st={i:{},k:{},d:{},c:{},x:{},xd:{},sets:{},pp:{},ts:{},o:{romaji:true,script:'h',t:0}},db=null,doc=null,timer=0,busy=false;
 const merge=(a,b)=>{if(!b||typeof b!=='object')return a;
  for(const k in b.i||{})if(ALL[k]&&(!a.i[k]||b.i[k].t>a.i[k].t))a.i[k]={s:+b.i[k].s||0,d:+b.i[k].d||0,t:+b.i[k].t||0};
  for(const k in b.k||{}){const q=k.indexOf('|');if(q===1&&'rlm'.includes(k[0])&&ALL[k.slice(2)]&&(!a.k[k]||b.k[k].t>a.k[k].t))a.k[k]={s:+b.k[k].s||0,d:+b.k[k].d||0,t:+b.k[k].t||0}}
@@ -28,7 +41,9 @@ const merge=(a,b)=>{if(!b||typeof b!=='object')return a;
  for(const k in b.xd||{})a.xd[k]=Math.max(a.xd[k]||0,+b.xd[k]||0);
  for(const k in b.sets||{}){const v=b.sets[k];if(v&&(!a.sets[k]||v.t>a.sets[k].t))a.sets[k]={n:String(v.n||'').slice(0,40),i:(v.i||[]).filter(i=>ALL[i]),t:+v.t||0,del:!!v.del}}
  for(const k in b.d||{})a.d[k]=Math.max(a.d[k]||0,+b.d[k]||0);
- for(const k in b.c||{})if(/^(l\d+-([abmsjrvd]|done)|mig2)$/.test(k)&&+b.c[k])a.c[k]=Math.min(a.c[k]||1e9,+b.c[k]);
+ for(const k in b.pp||{}){const v=b.pp[k];if(/^p:..$/.test(k)&&v&&(!a.pp[k]||v.t>a.pp[k].t))a.pp[k]={n:+v.n||0,ok:+v.ok||0,t:+v.t||0}}
+ for(const k in b.ts||{})if(/^\d+$/.test(k))a.ts[k]=Math.max(a.ts[k]||0,Math.min(100,+b.ts[k]||0));
+ for(const k in b.c||{})if(/^(l\d+-([abmsjrvdc]|done)|mig2|t\d+)$/.test(k)&&+b.c[k])a.c[k]=Math.min(a.c[k]||1e9,+b.c[k]);
  if(b.o&&(b.o.t||0)>(a.o.t||0))a.o={romaji:!!b.o.romaji,furi:b.o.furi!==false,script:b.o.script==='k'?'k':'h',voice:b.o.voice==='mei'?'mei':'tel',t:+b.o.t};return a};
 try{merge(st,JSON.parse(localStorage.getItem(LS)||'null'))}catch(e){}
 // postup z náhledu (prosinec 2026) se jednou přelije do aplikace
@@ -44,7 +59,7 @@ const xtot=()=>Object.values(st.x).reduce((a,b)=>a+b,0);
 const rec=(s,k)=>s==='w'?st.i[k]:st.k[s+'|'+k];
 const bump=(o,good)=>{const t=today();if(!good)return{s:0,d:t+1,t:Date.now()};let s=o?.s||0,d=o?.d||0;if(!s||d<=t){s=Math.min(s+1,5);d=t+IV[s-1]}return{s,d,t:Date.now()}};
 const due=()=>[...Object.keys(st.i).filter(k=>ALL[k]&&st.i[k].d<=today()).map(k=>['w',k]),...Object.keys(st.k).filter(k=>ALL[k.slice(2)]&&st.k[k].d<=today()).map(k=>[k[0],k.slice(2)])];
-const PQ={r:'r',l:'l',lb:'l',v:'m'},isQ=p=>p in PQ||p==='d';
+const PQ={r:'r',l:'l',lb:'l',v:'m',c:'r'},isQ=p=>p in PQ||p==='d'||p==='p';
 const done=l=>l.filter(x=>st.i[x.key]?.s>0).length/l.length;
 
 /* ---------- protokol pro kontrolu ---------- */
@@ -66,27 +81,31 @@ const CHECK=svg('0 0 24 24',ln('M5 13L10 18L20 6','currentColor',4.5));
 const LN=window.LESSONS,word=j=>W.find(w=>w.j===j),has=(x,k)=>st.i[k?'j:'+x.j:x.key],ok=(x,k)=>has(x,k)?.s>0;
 const steps=l=>{const z=[...l.z],a=z.slice(0,3),b=z.slice(3),w=l.s.map(word),k=w.filter(x=>x.j!==x.k),q=(v,p,kan)=>v.map(x=>({x:typeof x==='string'?kItem(x):wItem(x),plan:p,kan:!!kan}));
  const rl=[...q(z,'r'),...q(z,'l')],wv=[...q(w,'r'),...w.map(x=>({x:wItem(x),plan:[...x.k].length>1?'lb':'l'})),...q(w,'v')];
- return[{id:'a',t:a.join(' '),jp:1,g:a[0],q:q(a,'t')},b.length&&{id:'b',t:b.join(' '),jp:1,g:b[0],q:q(b,'t')},{id:'r',t:'Čtení a poslech',ic:'r',q:rl},{id:'m',t:'Znaky zpaměti',g:z[z.length>2?2:0],q:q(z,'m')},{id:'s',t:plur(w.length,'slovo','slova','slov'),p:l.s[0],q:q(w,'b')},{id:'v',t:'Poslech a mluvení',ic:'v',q:wv},l.d&&{id:'d',t:'Scénka',ic:'d',q:l.d.map((x,i)=>[x,i]).filter(([x])=>x[0]==='b').map(([x,i])=>({x:{t:'d',key:`d:${l.n}:${i}`,l,i},plan:'d'}))},k.length&&{id:'j',t:'Kandži navíc',g:[...k[0].j][0],q:q(k,'b',1),extra:1}].filter(Boolean).map(s=>({...s,l,key:`l${l.n}-${s.id}`}))};
+ return[{id:'a',t:a.join(' '),jp:1,g:a[0],q:q(a,'t')},b.length&&{id:'b',t:b.join(' '),jp:1,g:b[0],q:q(b,'t')},{id:'r',t:'Čtení a poslech',ic:'r',q:rl},{id:'m',t:'Znaky zpaměti',g:z[z.length>2?2:0],q:q(z,'m')},{id:'s',t:plur(w.length,'slovo','slova','slov'),p:l.s[0],q:q(w,'b')},{id:'v',t:'Poslech a mluvení',ic:'v',q:wv},(CLOZE[l.n]||[]).length>2&&{id:'c',t:'Částice',g:midP(l.n).length>1?midP(l.n).at(-1):'か',q:CLOZE[l.n].map(x=>({x,plan:'c'}))},l.d&&{id:'d',t:'Scénka',ic:'d',q:l.d.map((x,i)=>[x,i]).filter(([x])=>x[0]==='b').map(([x,i])=>({x:{t:'d',key:`d:${l.n}:${i}`,l,i},plan:'d'}))},k.length&&{id:'j',t:'Kandži navíc',g:[...k[0].j][0],q:q(k,'b',1),extra:1}].filter(Boolean).map(s=>({...s,l,key:`l${l.n}-${s.id}`}))};
 const qDone=e=>e.plan==='t'?!!has(e.x,e.kan):isQ(e.plan)?rec(PQ[e.plan],e.x.key)?.s>0:!!ok(e.x,e.kan);
 const sDone=s=>!!st.c[s.key]||s.q.every(qDone);
 const lDone=l=>!!st.c[`l${l.n}-done`]||steps(l).every(s=>s.extra||sDone(s));
 const eyes=l=>lDone(l)?2:steps(l).some(s=>sDone(s)||s.q.some(e=>has(e.x,e.kan)))?1:0;
+const tPass=po=>!!st.c['t'+po],tFrom=po=>(TS.filter(t=>t<po).at(-1)||0)+1,blocker=l=>eyes(l)?0:TS.find(po=>po<l.n&&!tPass(po))||0;
 const streak=()=>{let t=today(),n=0;if(!(st.d[t]>0))t--;while(st.d[t]>0){n++;t--}return n};
 const days=n=>plur(n,'den','dny','dní');
 
 /* ---------- záložky ---------- */
 let T='cesta',pos={};
-const OFF=[14,-54,-74,-20,30,-62,-12,30];
-const ICO={r:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>',d:'<path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/>',v:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>'};
+const OFF=[14,-54,-74,-20,30,-62,-12,30,-44];
+const ICO={r:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>',d:'<path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/>',t:'<circle cx="12" cy="9" r="6"/><path d="M8.500 13.500L7 22l5-3 5 3-1.500-8.500M9.500 9l1.800 1.800L14.800 7.500"/>',v:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>'};
 function tab(){
  document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+T?'page':'false'));
  ['cesta','znaky','slova','ja'].forEach(k=>$('v-'+k).hidden=k!==T);
  const dn=LN.filter(lDone).length,q=due().length;
  $('stats').innerHTML=`<span class="s1">${match(st.d[today()]>0)}${days(streak())}</span><span class="s2">${xtot()} XP</span><span>${daruma(2)}${plur(dn,'daruma','darumy','darum')}</span>`;
  $('duebar').hidden=!q||T!=='cesta';$('duet').textContent=plur(q,'položka k opakování','položky k opakování','položek k opakování');
- if(T==='cesta'){const cur=LN.flatMap(l=>steps(l)).find(s=>!s.extra&&!sDone(s));
-  $('v-cesta').innerHTML=LN.map(l=>{const ss=steps(l),e=eyes(l);let y=26;const Y=ss.map(s=>{if(cur&&s.key===cur.key)y+=44;const v=y;y+=104;return v});return `<section class="les"><header class="lh"><div><h2>Lekce ${l.n}</h2><p>${l.t}</p></div><button data-th="${l.n}">Teorie</button></header><div class="path" style="height:${y+4}px">${ss.map((s,i)=>{const d=sDone(s),c=cur&&s.key===cur.key;return `<button class="node ${d?'done':c?'now':'off'}" data-go="${s.key}" style="left:calc(50% + ${OFF[i]}px);top:${Y[i]}px" aria-label="Lekce ${l.n}: ${s.t}${d?', hotovo':''}"><span class="disc">${s.ic?svg('0 0 24 24',ICO[s.ic],'ico'):s.p?`<span class="pp">${pic(s.p)}</span>`:gly(s.g)}</span><span class="nl${s.jp?' jp':''}">${s.t}</span>${c?'<b class="go">Pokračovat</b>':''}</button>`}).join('')}<div class="dar" style="top:${Y[0]+60}px">${daruma(e)}<p>${e===2?'Vidí na obě oči.':e?'Druhé oko dostane po lekci.':'Čeká na první oko.'}</p></div></div></section>`}).join('')+`<div class="more">${daruma(0)}<p>Lekce ${LN.at(-1).n+1} přibude, až ji uděláme v chatu.</p></div>`}
- if(T==='znaky'){const s=st.o.script;[...$('script').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+ if(T==='cesta'){const cur=LN.flatMap(l=>[...(lDone(l)?[]:steps(l).filter(s=>!s.extra)),...(TS.includes(l.n)?[{key:'test-'+l.n,test:l.n}]:[])]).find(s=>s.test?!tPass(s.test):!sDone(s));
+  $('v-cesta').innerHTML=LN.map(l=>{const ss=steps(l),e=eyes(l),bk=blocker(l);let y=26;const Y=ss.map(s=>{if(cur&&s.key===cur.key)y+=44;const v=y;y+=104;return v});
+   const les=`<section class="les${bk?' lock':''}"><header class="lh"><div><h2>Lekce ${l.n}</h2><p>${l.t}</p></div><button data-th="${l.n}">Teorie</button></header><div class="path" style="height:${y+4}px">${ss.map((s,i)=>{const d=!bk&&sDone(s),c=cur&&s.key===cur.key;return `<button class="node ${d?'done':c?'now':'off'}" data-go="${bk?'test-'+bk:s.key}" style="left:calc(50% + ${OFF[i]}px);top:${Y[i]}px" aria-label="Lekce ${l.n}: ${s.t}${d?', hotovo':bk?', zamčeno do testu':''}"><span class="disc">${s.ic?svg('0 0 24 24',ICO[s.ic],'ico'):s.p?`<span class="pp">${pic(s.p)}</span>`:gly(s.g)}</span><span class="nl${s.jp?' jp':''}">${s.t}</span>${c?'<b class="go">Pokračovat</b>':''}</button>`}).join('')}<div class="dar" style="top:${Y[0]+60}px">${daruma(e)}<p>${bk?`Odemkne se po testu lekcí ${tFrom(bk)} až ${bk}.`:e===2?'Vidí na obě oči.':e?'Druhé oko dostane po lekci.':'Čeká na první oko.'}</p></div></div></section>`;
+   if(!TS.includes(l.n))return les;const po=l.n,ok=tPass(po),c=cur&&cur.test===po,ty=c?70:26,b=st.ts[po];
+   return les+`<section class="les tst"><header class="lh tl"><div><h2>Test</h2><p>Lekce ${tFrom(po)} až ${po}, bez nápovědy</p></div></header><div class="path" style="height:${ty+110}px"><button class="node ${ok?'done':c?'now':'off'}" data-go="test-${po}" style="left:calc(50% - 50px);top:${ty}px" aria-label="Test lekcí ${tFrom(po)} až ${po}${ok?', splněno':''}"><span class="disc">${svg('0 0 24 24',ICO.t,'ico')}</span>${c?'<b class="go">Začít test</b>':''}</button><p class="tinfo" style="top:${ty+8}px">${ok?`Splněno, nejlépe ${b} %.`:b?`Zatím nejlépe ${b} %. Na splnění je potřeba 80 %.`:'Asi 20 úloh ze všech dovedností. Na splnění je potřeba 80 %.'}${LN.some(x=>x.n>po)||ok?'':' Pak se odemkne další lekce.'}</p></div></section>`}).join('')+`<div class="more">${daruma(0)}<p>Lekce ${LN.at(-1).n+1} přibude, až ji uděláme v chatu.</p></div>`}
+ if(T==='znaky'){const P=knownPairs();$('pairs').innerHTML=P.length?`<button class="pairb" data-go="dvojice"><span class="jp" lang="ja">${P[0][0]+'<i>/</i>'+P[0][1]}</span><span><strong>Podobné znaky</strong>${plur(P.length,'dvojice','dvojice','dvojic')}, které se snadno spletou</span></button>`:'';const s=st.o.script;[...$('script').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
   $('rows').innerHTML=ROWS.map(([c,r],i)=>`<button class="crow" data-go="${s+i}" aria-label="Řada ${r}">${LES[s+i].map(x=>`<span class="${ok(x)?'ok':has(x)?'tr':''}"><i class="jp" lang="ja">${x.ch}</i>${x.r}</span>`).join('')}</button>`).join('')}
  if(T==='slova'){const S=Object.entries(st.sets).filter(([,v])=>!v.del).sort((a,b)=>a[1].t-b[1].t);$('sets').innerHTML=S.map(([id,v])=>{const I=v.i.map(k=>ALL[k]).filter(Boolean);return `<div class="set"><button class="sgo" data-go="sada-${id}" style="display:grid;gap:6px;text-align:left"${I.length?'':' disabled'}><span class="pics">${I.filter(x=>x.t==='w').slice(0,4).map(x=>pic(x.j)).join('')}</span><strong>${esc(v.n||'Bez názvu')}</strong><span>${plur(I.length,'položka','položky','položek')}</span></button><button class="sed" data-set="${id}">Upravit</button></div>`}).join('')+'<button class="set new" data-set="new">+ Nová sada</button>'}
  if(T==='slova')$('themes').innerHTML=THEMES.map(x=>{const L=LES[x[0]],n=L.filter(y=>ok(y)).length;return `<button class="th" data-go="${x[0]}">${pic(x[5])}<strong>${x[1]}</strong><span class="bar" role="img" aria-label="Zpaměti ${n} z ${L.length}"><i style="width:${n/L.length*100}%"></i></span></button>`}).join('');
@@ -95,6 +114,12 @@ function tab(){
   $('shelf').innerHTML=LN.map(l=>`<div>${daruma(eyes(l))}Lekce ${l.n}</div>`).join('');$('romaji').checked=st.o.romaji;$('furi').checked=st.o.furi!==false;{const t=today(),w=[0,1,2,3,4,5,6].reduce((a,i)=>a+(st.xd[t-i]||0),0);$('xpt').textContent=`${xtot()} XP celkem, ${st.xd[t]||0} dnes, ${w} za posledních 7 dní.`}
   [...$('voice').children].forEach(b=>b.dataset.v&&b.setAttribute('aria-pressed',(b.dataset.v==='mei')===(st.o.voice==='mei')));$('vnote').textContent=jv?(st.o.voice==='mei'?'Mei je vestavěná a funguje i bez internetu, ale zní strojově.':`Hlas telefonu: ${jv.name}.`):'Telefon nemá japonský hlas, hraje Mei. Přidáš ho v Nastavení › Převod textu na řeč › Google › Nainstalovat hlasová data › japonština.'}}
 const ruby=x=>x.j===x.k?esc(x.k):st.o.furi!==false?`<ruby>${esc(x.j)}<rt>${esc(x.k)}</rt></ruby>`:`${esc(x.k)}　${esc(x.j)}`;
+const knownC=c=>!!(st.i['k:'+c]||st.k['r|k:'+c]||st.k['l|k:'+c]),knownPairs=()=>PAIRS.filter(p=>[...p].every(knownC));
+const pItem=(p,tg)=>({x:{t:'p',key:'p:'+p,a:p[0],b:p[1],tg:tg||p[Math.random()*2|0]},plan:'p'});
+const pairQ=(P,n)=>{const w=P.map(p=>{const o=st.pp['p:'+p]||{n:0,ok:0};return(2+o.n-o.ok)/(1+o.n)}),q=[];let last='';for(let i=0;i<n&&P.length;i++){let r=Math.random()*w.reduce((a,b)=>a+b,0),j=0;while(r>w[j]&&j<P.length-1){r-=w[j];j++}if(P[j]===last&&P.length>1)j=(j+1)%P.length;last=P[j];q.push(pItem(P[j]))}return q};
+function testQ(po){const L=LN.filter(l=>l.n>=tFrom(po)&&l.n<=po),C=shuf(uniq(L.flatMap(l=>[...l.z]))),Wd=shuf(uniq(L.flatMap(l=>l.s)).map(word)),Cl=shuf(L.flatMap(l=>CLOZE[l.n]||[])),inR=new Set(C),up=new Set(LN.filter(l=>l.n<=po).flatMap(l=>[...l.z])),Pp=shuf(PAIRS.filter(p=>[...p].every(c=>up.has(c))&&[...p].some(c=>inR.has(c)))),Q=(x,plan)=>({x,plan});
+ return shuf([...C.slice(0,4).map(c=>Q(kItem(c),'r')),...C.slice(4,7).map(c=>Q(kItem(c),'l')),...shuf(C).slice(0,3).map(c=>Q(kItem(c),'m')),...Wd.slice(0,3).map(w=>Q(wItem(w),'r')),...Wd.slice(3,5).map(w=>Q(wItem(w),[...w.k].length>1?'lb':'l')),...Cl.slice(0,3).map(x=>Q(x,'c')),...Pp.slice(0,2).map(p=>pItem(p))])}
+const tlab=x=>x.t==='c'?(x.p===NIC?'otázka, nebo ne':'částice '+x.p):x.t==='p'?x.a+' a '+x.b:nm(x.key);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function theory(n){const l=LN.find(x=>x.n===n);$('thc').innerHTML=`<h2>Lekce ${l.n}</h2><p>${l.t}</p>`+(l.g?`<h3>Věty a výrazy</h3>${l.g.map(([a,b,c])=>`<div class="tw"><span class="jp" lang="ja">${a}</span><span><b>${esc(b)}</b>${esc(c)}</span></div>`).join('')}<p class="note">${esc(l.p)}</p>`:'')+`<h3>Znaky</h3>${[...l.z].map(c=>`<button class="tw" data-say="k:${c}"><span class="jp big" lang="ja">${c}</span><span><b>${ROM[c]}</b>${esc(MN[c]||'')}</span></button>`).join('')}<h3>Slova</h3>${l.s.map(word).map(w=>`<button class="tw" data-say="w:${w.j}"><span class="pp">${pic(w.j)}</span><span><b class="jp" lang="ja">${ruby(w)}</b>${w.r}, ${w.c}</span></button>`).join('')}`;$('thc').innerHTML+=`<h3>Rozhovor</h3><p class="note">Zkopíruj zadání, vlož ho do chatu s Claude a pokecejte japonsky jen s tím, co už umíš.</p><button class="big3 cp" data-talk="${l.n}">Zkopírovat zadání rozhovoru</button><p class="st" id="thmsg" role="status"></p>`;$('theory').showModal();$('theory').scrollTop=0}
 
@@ -133,9 +158,9 @@ const pickV=()=>{const v=TTS?.getVoices().filter(v=>/^ja/i.test(v.lang))||[];jv=
 if(TTS){pickV();TTS.addEventListener?.('voiceschanged',pickV)}
 const spk=x=>{const t=x.t==='s'?x.s.replace(/＊/g,''):x.t==='k'?({'を':'お','ぢ':'じ','づ':'ず'}[x.h]||x.h):x.k;TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=jv;u.lang='ja-JP';u.rate=.85;TTS.speak(u)};
 const say=x=>{say.a?.pause();if(st.o.voice!=='mei'&&jv)return Promise.resolve(spk(x));return audio().then(()=>{const b=x.t==='s'?window.LINES?.[x.s]:window.CLIPS?.[x.t==='k'?x.h:x.j];if(!b)return;say.a?.pause();say.a=new Audio('data:audio/mpeg;base64,'+b);say.a.play().catch(()=>{})})};
-function start(q,step){ses={q:q.slice(),step,n:q.length,t:Date.now(),ok:new Set,tr:new Set,was:step?lDone(step.l):false};ix=0;show('prac');load()}
+function start(q,step,test){ses={q:q.slice(),step,test:test||0,g:0,bad:[],n:q.length,t:Date.now(),ok:new Set,tr:new Set,was:step?lDone(step.l):false};ix=0;show('prac');load()}
 const show=k=>{['tabs','prac','end'].forEach(x=>$(x).hidden=x!==k);scrollTo(0,0)};
-function load(){micStop();kan=!!ses.q[ix].kan;$('more').hidden=true;$('prac').classList.toggle('q',isQ(plan()));if(isQ(plan()))return openQ();open(plan()==='t'?0:plan()==='m'?2:st.i[key()]?.s>0?2:0)}
+function load(){micStop();kan=!!ses.q[ix].kan;$('more').hidden=true;$('t-hint').hidden=$('t-more').hidden=!!ses.test;$('prac').classList.toggle('q',isQ(plan()));if(isQ(plan()))return openQ();open(plan()==='t'?0:plan()==='m'?2:st.i[key()]?.s>0?2:0)}
 function open(m){t0=Date.now();errs=[];res='';mode=m;$('typed').value='';reset();msg(mode===2?'':'Začni u žluté tečky.')}
 function reset(){stopAn();cells=chars().map(()=>[]);cur=0;miss=0;row=0;fin=false;$('sheet').className='';draw()}
 const msg=t=>$('msg').textContent=t;
@@ -162,8 +187,8 @@ function sheet(c,h,t,b){$('sheet').className='on '+c;$('sh').textContent=h;$('st
 function finish(){fin=true;const k=key(),o=st.i[k],t=today(),e=ses.q[ix],last=()=>ix===ses.q.length-1;st.d[t]=(st.d[t]||0)+1;let a;
  if(mode<2){if(!o)st.i[k]={s:0,d:t+1,t:Date.now()};XP('w',5);res='';ses.tr.add(k);a=plan()==='t'?['ok','Obtaženo','Zpaměti ho napíšeš v dalším kroku.',last()?'Dokončit':'Další znak']:['ok','Obtaženo','Teď totéž bez předlohy.','Napsat zpaměti']}
  else{const total=chars().reduce((a,c)=>a+S[c].length,0),good=miss<=Math.max(1,Math.floor(total/6));
-  if(good){let s=o?.s||0,d=o?.d||0;if(!s||d<=t){s=Math.min(s+1,5);d=t+IV[s-1]}st.i[k]={s,d,t:Date.now()};const z=d-t;res='ok';ses.ok.add(k);XP('w',15);a=['ok',miss?'Dobře!':'Bez chyby!',`${miss?`${plur(miss,'oprava','opravy','oprav')}, to projde.`:total>1?`Všech ${total} tahů ve správném pořadí.`.replace(/^Všech ([234]) tahů/,'Všechny $1 tahy'):'Tah sedí.'} ${z===1?'Vrátí se zítra.':`Vrátí se za ${days(z)}.`}`,last()?'Dokončit':'Další']}
-  else{st.i[k]={s:0,d:t+1,t:Date.now()};res='bad';const re=(e.re||0)<2;if(re)ses.q.push({...e,kan,plan:'m',re:(e.re||0)+1});a=['bad','Ještě to nesedí',`${plur(miss,'oprava','opravy','oprav')}. Prohlédni si znak. ${re?'Za chvíli ho zkusíš znovu.':'Vrátí se zítra.'}`,last()?'Dokončit':'Rozumím']}}
+  if(good){let s=o?.s||0,d=o?.d||0;if(!s||d<=t){s=Math.min(s+1,5);d=t+IV[s-1]}st.i[k]={s,d,t:Date.now()};const z=d-t;res='ok';ses.ok.add(k);XP('w',15);if(ses.test)ses.g++;a=['ok',miss?'Dobře!':'Bez chyby!',`${miss?`${plur(miss,'oprava','opravy','oprav')}, to projde.`:total>1?`Všech ${total} tahů ve správném pořadí.`.replace(/^Všech ([234]) tahů/,'Všechny $1 tahy'):'Tah sedí.'} ${z===1?'Vrátí se zítra.':`Vrátí se za ${days(z)}.`}`,last()?'Dokončit':'Další']}
+  else{st.i[k]={s:0,d:t+1,t:Date.now()};res='bad';if(ses.test)ses.bad.push(nm(k));const re=!ses.test&&(e.re||0)<2;if(re)ses.q.push({...e,kan,plan:'m',re:(e.re||0)+1});a=['bad','Ještě to nesedí',`${plur(miss,'oprava','opravy','oprav')}. Prohlédni si znak. ${re?'Za chvíli ho zkusíš znovu.':'Vrátí se zítra.'}`,last()?'Dokončit':'Rozumím']}}
  draw();sheet(...a);say(it());
  lg.push({t:Date.now(),k,m:mode,r:mode<2?'trace':res,x:miss,ms:Date.now()-t0,s:cells.map(c=>c.map(p=>red(resample(p).p))),e:errs});setTimeout(()=>{slog();save()},0)}
 function accept(p){const cs=chars();cells[cur].push(p);row=0;msg('');
@@ -175,7 +200,7 @@ const at=e=>{const r=$('pad').getBoundingClientRect();return[(e.clientX-r.left)/
 $('pad').addEventListener('pointerdown',e=>{if(pts||fin||e.button)return;e.preventDefault();if(showing){stopAn();draw()}if(cells[cur].length>=S[chars()[cur]].length)return;pts=[at(e)];pid=e.pointerId;try{$('pad').setPointerCapture(pid)}catch(x){}});
 $('pad').addEventListener('pointermove',e=>{if(!pts||e.pointerId!==pid)return;for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=at(q);if(dist(p,pts.at(-1))>.7)pts.push(p)}$('live').setAttribute('d',brush(pts))});
 const up=e=>{if(!pts||e.pointerId!==pid)return;const p=pts;pts=null;if(e.type==='pointercancel'||p.length<3){draw();if(p.length<3)msg('Táhni prstem nebo perem, ťuknutí nestačí.');return}
- const r=judge(p,chars()[cur],cells[cur].length);if(!r)return accept(p);miss++;row++;errs.push({c:cur,n:cells[cur].length,w:r,p:red(resample(p).p)});msg(r);draw();const b=document.createElementNS(NS,'path');b.setAttribute('class','bad');b.setAttribute('d',brush(p));$('pad').append(b);if(row>=2)anT.push(setTimeout(()=>hint(false),450))};
+ const r=judge(p,chars()[cur],cells[cur].length);if(!r)return accept(p);miss++;row++;errs.push({c:cur,n:cells[cur].length,w:r,p:red(resample(p).p)});msg(r);draw();const b=document.createElementNS(NS,'path');b.setAttribute('class','bad');b.setAttribute('d',brush(p));$('pad').append(b);if(row>=2&&!ses.test)anT.push(setTimeout(()=>hint(false),450))};
 $('pad').addEventListener('pointerup',up);$('pad').addEventListener('pointercancel',up);
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b){$('more').hidden=true;open(+b.dataset.m)}};
 $('thumbs').onclick=e=>{const b=e.target.closest('button');if(b&&!fin){stopAn();cur=+b.dataset.c;draw()}};
@@ -196,14 +221,14 @@ $('close').onclick=()=>{micStop();go(T)};
 let qa=null,mr=null,mst=null,murl='';
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const uniq=a=>[...new Set(a)];
-const upto=()=>{const n=ses?.step?.l.n??1e9,L=LN.filter(l=>l.n<=n);return{CH:uniq(L.flatMap(l=>[...l.z])),WD:uniq(L.flatMap(l=>l.s)).map(word)}};
+const upto=()=>{const n=ses?.test||ses?.step?.l.n||1e9,L=LN.filter(l=>l.n<=n);return{CH:uniq(L.flatMap(l=>[...l.z])),WD:uniq(L.flatMap(l=>l.s)).map(word)}};
 const others=(ans,pool,n=3)=>{const o=shuf(uniq(pool).filter(v=>v&&v!==ans));return o.slice(0,n)};
-const sol=x=>x.t==='k'?`${x.ch} = ${x.r}`:`${x.k}${x.j!==x.k?' '+x.j:''}, ${x.r}, ${x.c}`;
+const sol=x=>x.t==='c'?`${x.k}　${PN[x.p][0].toUpperCase()+PN[x.p].slice(1)}`:x.t==='k'?`${x.ch} = ${x.r}`:`${x.k}${x.j!==x.k?' '+x.j:''}, ${x.r}, ${x.c}`;
 const hira=t=>[...t].map(c=>c>='ァ'&&c<='ヶ'?String.fromCharCode(c.charCodeAt(0)-96):c).join('');
 const clean=t=>hira(t).replace(/[\s、。！？!?.,・ー]/g,'');
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const qst=t=>$('qst').textContent=t;
-function openQ(){if(plan()==='d')return openD();stopAn();t0=Date.now();errs=[];fin=false;mode=2;$('sheet').className='';const e=ses.q[ix],x=e.x,p=e.plan,k=x.t==='k',kch=c=>x.kat?kata(c):c;let h='',ans,opts,jp=false;const{CH,WD}=upto();$('bub').classList.toggle('big',p==='r');
+function openQ(){if(plan()==='d')return openD();if(plan()==='c'||plan()==='p')return openC();stopAn();t0=Date.now();errs=[];fin=false;mode=2;$('sheet').className='';const e=ses.q[ix],x=e.x,p=e.plan,k=x.t==='k',kch=c=>x.kat?kata(c):c;let h='',ans,opts,jp=false;const{CH,WD}=upto();$('bub').classList.toggle('big',p==='r');
  $('pbar').style.width=Math.max(4,ix/ses.q.length*100)+'%';$('pbarw').setAttribute('aria-label',`${ix+1} z ${ses.q.length}`);
  $('ptitle').textContent={r:k?'Jak se to čte?':'Co to znamená?',l:'Co slyšíš?',lb:'Slož, co slyšíš',v:'Řekni to nahlas'}[p];
  $('who').innerHTML=p==='v'&&!k?`<span class="pp">${pic(x.j)}</span>`:daruma(ses.step?eyes(ses.step.l):1);
@@ -219,9 +244,10 @@ function openQ(){if(plan()==='d')return openD();stopAn();t0=Date.now();errs=[];f
 function drawB(){const w=qa.p==='d'?' wt':'';$('qslot').innerHTML=qa.slot.map((b,i)=>`<button class="tile jp${w}" lang="ja" data-s="${i}">${esc(lab(qa.bank[b]))}</button>`).join('');$('qbank').innerHTML=qa.bank.map((c,i)=>`<button class="tile jp${w}" lang="ja" data-b="${i}"${qa.slot.includes(i)?' disabled':''}>${esc(lab(c))}</button>`).join('');$('qcheck').disabled=!qa.slot.length}
 function qGrade(good,note=''){if(fin)return;fin=true;micStop();const e=ses.q[ix],s=PQ[e.plan],k=e.x.key,t=today(),n=bump(rec(s,k),good),last=ix===ses.q.length-1;st.k[s+'|'+k]=n;st.d[t]=(st.d[t]||0)+1;
  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===qa.ans)b.classList.add('right');else if(b.getAttribute('aria-pressed')==='true')b.classList.add('wrong')});
+ if(ses.test){if(good)ses.g++;else ses.bad.push(tlab(e.x))}
  if(good){ses.ok.add(s+'|'+k);XP(s,10);const z=n.d-t;sheet('ok',['Správně!','Přesně tak!','Výborně!'][Math.random()*3|0],`${note}${sol(e.x)}. ${z===1?'Vrátí se zítra.':`Vrátí se za ${days(z)}.`}`,last?'Dokončit':'Další')}
- else{const re=!(e.re>=1);if(re)ses.q.push({...e,re:(e.re||0)+1});sheet('bad','Správně je',`${sol(e.x)}. ${re?'Za chvíli to přijde znovu.':'Vrátí se zítra.'}`,last&&!re?'Dokončit':'Rozumím')}
- if(e.plan==='r')say(e.x);lg.push({t:Date.now(),k,m:e.plan,r:good?'ok':'bad',x:0,ms:Date.now()-t0});setTimeout(()=>{slog();save()},0)}
+ else{const re=!ses.test&&!(e.re>=1);if(re)ses.q.push({...e,re:(e.re||0)+1});sheet('bad','Správně je',`${sol(e.x)}. ${re?'Za chvíli to přijde znovu.':'Vrátí se zítra.'}`,last&&!re?'Dokončit':'Rozumím')}
+ if(e.plan==='r')say(e.x);if(e.plan==='c')say({t:'s',s:e.x.src});lg.push({t:Date.now(),k,m:e.plan,r:good?'ok':'bad',x:0,ms:Date.now()-t0});setTimeout(()=>{slog();save()},0)}
 function micStop(){try{if(mr&&mr.state==='recording')mr.stop()}catch(e){}mst?.getTracks().forEach(t=>t.stop());mst=null;try{micStop.sr?.abort()}catch(e){}micStop.sr=null;say.me?.pause();TTS?.cancel()}
 async function micGo(){if(mr&&mr.state==='recording'){mr.stop();return}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return qst('Nahrávání tu nejde. Řekni to nahlas a ohodnoť se sám.');
@@ -234,7 +260,8 @@ function srGo(){const x=it(),r=new SR();micStop.sr=r;r.lang='ja-JP';r.maxAlterna
  r.onresult=e=>{const al=[...e.results[0]].map(a=>a.transcript),K=clean(x.k),J=clean(x.j),okk=al.some(a=>{const c=clean(a);return c===K||c===J||K.length>1&&(c.includes(K)||c.includes(J))});if(okk)qGrade(true,`Google tě slyšel jako „${al[0]}“. `);else qst(`Google slyšel „${al[0]||'nic'}“. Zkus to znovu, nebo se ohodnoť sám.`)};
  r.onerror=e=>qst(e.error==='not-allowed'?'Mikrofon není povolený. Ohodnoť se sám.':'Nic jsem neslyšel. Zkus to znovu.');try{r.start()}catch(e){qst('Rozpoznávání se nespustilo. Ohodnoť se sám.')}}
 $('quiz').addEventListener('click',e=>{if(fin||!qa)return;const b=e.target.closest('button');if(!b)return;
- if(b.dataset.o!=null){qa.sel=+b.dataset.o;document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));$('qcheck').disabled=false;if(qa.p==='l')say(it())}
+ if(b.dataset.o!=null&&qa.p==='p'){b.setAttribute('aria-pressed','true');pGrade(qa.opts[+b.dataset.o]===qa.ans)}
+ else if(b.dataset.o!=null){qa.sel=+b.dataset.o;document.querySelectorAll('.opt').forEach(o=>o.setAttribute('aria-pressed',o===b));$('qcheck').disabled=false;if(qa.p==='l')say(it())}
  else if(b.dataset.b!=null){qa.slot.push(+b.dataset.b);drawB()}
  else if(b.dataset.s!=null){qa.slot.splice(+b.dataset.s,1);drawB()}
  else if(b.id==='dsay')dSay();
@@ -242,6 +269,22 @@ $('quiz').addEventListener('click',e=>{if(fin||!qa)return;const b=e.target.close
  else if(b.id==='qcheck')qGrade(qa.slot?qa.slot.map(i=>qa.bank[i]).join('')===qa.ans:qa.opts[qa.sel]===qa.ans);
  else if(b.id==='qmic')micGo();else if(b.id==='qme')playMe();else if(b.id==='qsr')srGo();
  else if(b.dataset.rate!=null)qGrade(b.dataset.rate==='1')});
+
+/* ---------- částice a podobné znaky ---------- */
+function openC(){stopAn();t0=Date.now();fin=false;mode=2;$('sheet').className='';const e=ses.q[ix],x=e.x,p=e.plan;
+ $('pbar').style.width=Math.max(4,ix/ses.q.length*100)+'%';$('pbarw').setAttribute('aria-label',`${ix+1} z ${ses.q.length}`);
+ $('who').innerHTML=daruma(ses.step?eyes(ses.step.l):1);$('w3').textContent='';
+ if(p==='c'){const{CH}=upto(),n=ses?.test||ses?.step?.l.n||1e9,opts=shuf(x.mid?midP(n):['か',NIC]);$('bub').classList.remove('big');$('ptitle').textContent='Doplň částici';
+  $('w1').innerHTML=x.toks.map((t,i)=>i===x.ti?`${esc(x.stem)}<span class="gap" aria-label="mezera">？</span>${esc(x.tail)}`:esc(t.replace('＊','…'))).join(' ');$('w1').hidden=false;$('w4').textContent=x.cz;$('snd').hidden=true;
+  qa={p,ans:x.p,opts,sel:-1};$('quiz').innerHTML=`<div class="opts">${opts.map((o,i)=>`<button class="opt${o===NIC?'':' jp'}" data-o="${i}" aria-pressed="false"${o===NIC?'':' lang="ja"'}>${o}</button>`).join('')}</div><div class="qact"><button class="big3" id="qcheck" disabled>Zkontrolovat</button></div>`;return}
+ const r=c=>ROM[hira(c)];$('bub').classList.add('big');$('ptitle').textContent='Který znak to je?';$('w1').textContent=r(x.tg);$('w1').hidden=false;$('w4').textContent='Pusť si to znovu tlačítkem.';$('snd').hidden=false;
+ const opts=shuf([x.a,x.b]);qa={p,ans:x.tg,opts};$('quiz').innerHTML=`<div class="opts">${opts.map((o,i)=>`<button class="opt jp pr" data-o="${i}" aria-pressed="false" lang="ja">${o}</button>`).join('')}</div>`;say({t:'k',h:hira(x.tg)})}
+function pGrade(good){if(fin)return;fin=true;const e=ses.q[ix],x=e.x,k=x.key,o=st.pp[k]||{n:0,ok:0},t=today(),last=ix===ses.q.length-1,r=c=>ROM[hira(c)];st.pp[k]={n:o.n+1,ok:o.ok+(good?1:0),t:Date.now()};st.d[t]=(st.d[t]||0)+1;
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===qa.ans)b.classList.add('right');else if(b.getAttribute('aria-pressed')==='true')b.classList.add('wrong')});
+ if(ses.test){if(good)ses.g++;else ses.bad.push(tlab(x))}const tip=KN[x.tg]||MN[x.tg]||'';
+ if(good){ses.ok.add(k+e.x.tg+ix);XP('r',5);sheet('ok',['Správně!','Přesně tak!','Výborně!'][Math.random()*3|0],`${x.a} = ${r(x.a)}, ${x.b} = ${r(x.b)}. ${tip}`,last?'Dokončit':'Další')}
+ else{const re=!ses.test&&!(e.re>=1);if(re)ses.q.push({...e,re:1});sheet('bad',`Tohle je ${x.tg}`,`${x.a} = ${r(x.a)}, ${x.b} = ${r(x.b)}. ${tip}`,last&&!re?'Dokončit':'Rozumím')}
+ lg.push({t:Date.now(),k,m:'p',r:good?'ok':'bad',x:0,ms:Date.now()-t0});setTimeout(()=>{slog();save()},0)}
 
 /* ---------- scénky ---------- */
 const toks=t=>t.split(' ').filter(Boolean);
@@ -282,7 +325,11 @@ $('sddel').onclick=()=>{const v=st.sets[sid];if(v)st.sets[sid]={...v,i:[],del:tr
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(b)setOpen(b.dataset.set)});
 
 /* ---------- konec lekce: ukáže se hned, ukládání běží mimo ---------- */
-function ending(){const s=ses.step,n=ses.ok.size+ses.tr.size;if(!n)return go(T);
+function ending(){if(ses.test){const po=ses.test,g=ses.g,n=ses.n,pc=Math.round(g/n*100),pass=g/n>=.8,nx=LN.find(l=>l.n>po);st.ts[po]=Math.max(st.ts[po]||0,pc);if(pass)st.c['t'+po]||=today();
+  $('ed').innerHTML=daruma(pass?2:1);$('end').className=pass?'full':'';$('eh').textContent=pass?'Test splněn':'Ještě ne';
+  $('ep').textContent=pass?`Máš ${pc} %. ${nx?`Lekce ${nx.n} je odemčená.`:'Další lekce se odemkne hned, jak přibude.'}`:`Máš ${pc} %, na splnění je potřeba 80 %. Zopakuj si ${uniq(ses.bad).slice(0,6).join(', ')} a zkus test znovu.`;
+  $('e1l').textContent='Správně';$('e1').textContent=`${g} z ${n}`;$('e2').textContent='+'+(ses.xp||0);$('e3').textContent=days(streak());delete pos.cesta;show('end');setTimeout(save,0);return}
+ const s=ses.step,n=ses.ok.size+ses.tr.size;if(!n)return go(T);
  if(s&&s.q.every(qDone))st.c[s.key]||=today();
  const dOk=s?.id==='d'&&ses.ok.size>=Math.ceil(ses.n*.8);if(dOk)st.c[s.key]||=today();
  const full=s&&!s.extra&&!ses.was&&lDone(s.l);if(s&&lDone(s.l))st.c[`l${s.l.n}-done`]||=today();const e=s?eyes(s.l):2,sec=Math.round((Date.now()-ses.t)/1000),rest=s&&steps(s.l).filter(x=>!x.extra&&!sDone(x)).length,mem=ses.q.slice(0,ses.n).filter(x=>x.plan!=='t').length;
@@ -304,7 +351,7 @@ $('romaji').onchange=e=>{st.o={...st.o,romaji:e.target.checked,t:Date.now()};sav
 $('xcopy').onclick=async()=>{const t=JSON.stringify(st);$('xcode').value=t;try{await navigator.clipboard.writeText(t);$('xmsg').textContent='Zkopírováno.'}catch(e){$('xcode').select();$('xmsg').textContent='Kód je v poli, zkopíruj ho ručně.'}};
 $('xload').onclick=()=>{try{const b=JSON.parse($('xcode').value);if(!b||typeof b.i!=='object')throw 0;merge(st,b);save();tab();$('xcode').value='';$('xmsg').textContent='Postup je načtený.'}catch(e){$('xmsg').textContent='Tohle není platný kód. Zkopíruj ho na druhém zařízení znovu celý.'}};
 const nm=k=>{const x=ALL[k];return x?(x.t==='k'?(x.kat?x.ch:x.h):k.startsWith('j:')?x.j:x.k):k};
-const MD={d:'scénka',0:'obtahování',1:'jen začátky',2:'zpaměti',r:'čtení',l:'poslech',lb:'skládání',v:'mluvení'};
+const MD={p:'podobné znaky',c:'částice',d:'scénka',0:'obtahování',1:'jen začátky',2:'zpaměti',r:'čtení',l:'poslech',lb:'skládání',v:'mluvení'};
 const protocol=()=>{const L=lg.slice(-12),t=today(),wk=Object.entries(st.i).filter(([k])=>ALL[k]).map(([k,v])=>[nm(k),v.s,v.d-t]);
  const tx=[`PROTOKOL FUDE ${new Date().toLocaleDateString('cs-CZ')}, posledních ${L.length} pokusů`,...L.map(e=>`${nm(e.k)} · ${MD[e.m]} · ${e.r==='ok'?'ok':e.r==='bad'?'ŠPATNĚ':'bez hodnocení'} · opravy ${e.x} · ${Math.round(e.ms/1000)} s${e.e?.length?' · '+e.e.map(q=>`znak ${q.c+1} tah ${q.n+1}: ${q.w}`).join(' | '):''}`),'','Slabé položky (stupeň 0 až 1): '+(wk.filter(w=>w[1]<=1).map(w=>w[0]+' (stupeň '+w[1]+')').join(', ')||'žádné')].join('\n');
  return tx+'\n\nJSON:\n'+JSON.stringify({v:1,pozn:'s = tahy po znacích, body [x,y] 0-109; e = odmítnuté tahy; i = [položka, stupeň 0-5, dní do opakování]',l:L,i:wk,dov:Object.entries(st.k).filter(([k])=>ALL[k.slice(2)]).map(([k,v])=>[k[0],nm(k.slice(2)),v.s,v.d-t])})};
@@ -315,7 +362,9 @@ function route(){if(!$('tabs').hidden)pos[T]=scrollY;stopAn();micStop();if($('th
  if(s){const u=s.q.filter(e=>!qDone(e));return start(u.length?u:s.q,s)}
  if(LES[h]){const u=LES[h].filter(x=>!ok(x));return start((u.length?u:LES[h]).map(x=>({x,plan:'b',kan:false})))}
  if(h.startsWith('sada-')&&st.sets[h.slice(5)]){const I=st.sets[h.slice(5)].i.filter(k=>ALL[k]);if(I.length)return start(shuf(I.flatMap(k=>{const x=ALL[k],w=x.t==='w';const sk=(w?['w','r','l','m']:['w','r','l']).sort((a,b)=>(rec(a,k)?.s||0)-(rec(b,k)?.s||0))[0];return[{x,plan:sk==='w'?(st.i[k]?.s>0?'m':'b'):sk==='r'?'r':sk==='m'?'v':w&&[...x.k].length>1?'lb':'l'}]})))}
- if(h==='opakovani'){const q=due().sort((a,b)=>(rec(...a)?.s||0)-(rec(...b)?.s||0)||Math.random()-.5).slice(0,20).map(([s,k])=>{const x=ALL[k];return s==='w'?{x,plan:'m',kan:k.startsWith('j:')}:{x,plan:s==='r'?'r':s==='m'?'v':x.t==='w'&&[...x.k].length>1?'lb':'l'}}).sort(()=>Math.random()-.5);if(q.length)return start(q)}
+ if(h.startsWith('test-')&&TS.includes(+h.slice(5))&&LN.some(l=>l.n===+h.slice(5))){const q=testQ(+h.slice(5));if(q.length)return start(q,null,+h.slice(5))}
+ if(h==='dvojice'){const q=pairQ(knownPairs(),12);if(q.length)return start(q)}
+ if(h==='opakovani'){const q=due().sort((a,b)=>(rec(...a)?.s||0)-(rec(...b)?.s||0)||Math.random()-.5).slice(0,20).map(([s,k])=>{const x=ALL[k];return s==='w'?{x,plan:'m',kan:k.startsWith('j:')}:{x,plan:s==='r'?(x.t==='c'?'c':'r'):s==='m'?'v':x.t==='w'&&[...x.k].length>1?'lb':'l'}}).sort(()=>Math.random()-.5);if(q.length)return start(q)}
  ses=null;T=['znaky','slova','ja'].includes(h)?h:'cesta';show('tabs');tab();
  if(pos[T]!=null)scrollTo(0,pos[T]);else if(T==='cesta'){const n=document.querySelector('.node.now');if(n)scrollTo(0,n.getBoundingClientRect().top-innerHeight*.45)}}
 addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){clearTimeout(timer);push()}});
