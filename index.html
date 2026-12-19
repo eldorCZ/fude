@@ -31,6 +31,23 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 .pairb>.jp{flex:none;font-size:34px;color:var(--ink);white-space:nowrap}.pairb i{font-style:normal;color:var(--l);margin:0 2px}
 .pairb strong{display:block;font-size:18px;color:var(--ink)}
 .opts .opt.pr{font-size:72px;min-height:140px;line-height:1}
+.pa{display:flex;font-size:17px;margin-top:6px;font-family:inherit}.pa i{font-style:normal;padding:4px 2px 0;border:2px solid transparent;border-bottom:0;line-height:1.2}
+.pa i.h{border-top-color:var(--y)}.pa i.u{border-left-color:var(--y)}.pa i.d{border-right-color:var(--y)}.pa i.pt{color:var(--mu);opacity:.75}
+#w3 .pa{display:inline-flex;vertical-align:middle;margin:0 0 0 6px;font-size:15px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.story>.jp{font-size:26px;color:var(--y)}.story:disabled{opacity:.55}
+.walkb .wico{width:40px;flex:none;fill:none;stroke:var(--tt);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+.sr{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 0;border-top:2px solid var(--l)}
+.sr.on .stx .jp{color:var(--y)}.stx{text-align:left;display:grid;gap:4px}.stx .jp{font-size:21px;line-height:1.4}.stx small{font-size:15px;color:var(--mu)}
+.sb{width:50px;padding:0;display:grid;place-items:center}.sb .ico{width:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.sb.rec{background:#ff5a47;color:#fff}
+#walk .w{min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding-block:10px 20px}
+#wbar{display:flex;align-items:center;gap:12px}#wx{width:44px;height:44px;display:grid;place-items:center;color:var(--mu)}
+#wpb{flex:1;height:16px;border-radius:8px;background:var(--l);overflow:hidden}#wpb i,#wring i{display:block;height:100%;width:0;background:var(--t);border-radius:8px;transition:width .3s}
+#wst{color:var(--mu);font-size:15px;text-align:center}
+#wmain{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;text-align:center}
+#wcz{font-size:26px;font-weight:800;line-height:1.25}#wjp{font-size:44px;min-height:64px;line-height:1.3;color:var(--y)}
+#wring{width:70%;height:8px;border-radius:4px;background:var(--p);overflow:hidden}#wring i{background:var(--y)}
+.wctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:center}.wctl .sm{max-width:none;padding:4px 8px}#wnote{font-size:14px;color:var(--mu);text-align:center;min-height:20px}
 </style></head><body>
 <div id="tabs">
 <style>
@@ -81,7 +98,7 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 <h1 hidden>Fude</h1>
 <div id="v-cesta"></div>
 <div id="v-znaky" hidden><h2 class="tt">Znaky</h2><div id="pairs"></div><div class="seg" id="script" style="margin-bottom:16px"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div><div id="rows"></div></div>
-<div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><h3 class="st2">Moje sady</h3><div id="sets"></div><h3 class="st2">Témata</h3><div id="themes"></div></div>
+<div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><h3 class="st2">Poslech a čtení</h3><button class="pairb walkb" data-go="prochazka"><svg viewBox="0 0 24 24" class="wico" aria-hidden="true"><path d="M13 4.500a1.500 1.500 0 1 0 0-.1M10 21l2-6 3 3v3M9 11l3-3 3 2 3 1M12 8l-2 6-3 1"/></svg><span><strong>Na procházku</strong>Česká otázka, chvíle na odpověď, pak japonsky. Bez koukání do telefonu.</span></button><div id="stories" class="sgrid"></div><h3 class="st2">Moje sady</h3><div id="sets"></div><h3 class="st2">Témata</h3><div id="themes"></div></div>
 <div id="v-ja" hidden><h2 class="tt">Já</h2>
 <div class="card"><h3>Dovednosti</h3><p class="xpt" id="xpt"></p><div id="skills"></div></div><div class="card"><h3>Tento týden</h3><div id="week"></div></div>
 <div class="card"><h3>Moje darumy</h3><div id="shelf"></div></div>
@@ -147,6 +164,7 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 <div id="sheet" role="status"><div class="w"><div id="sr"><span id="badge"></span><div><p id="sh" style="font-weight:800"></p><p id="st"></p></div></div><button class="big3" id="next"></button></div></div>
 </div>
 
+<div id="walk" hidden><div class="w"><div id="wbar"><button id="wx" aria-label="Ukončit procházku"><svg viewBox="0 0 24 24" width="26"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button><div id="wpb"><i></i></div></div><p id="wst"></p><div id="wmain"><p id="wcz"></p><p id="wjp" class="jp" lang="ja"></p><div id="wring"><i></i></div></div><div class="wctl"><button class="sm" id="wtxt">Skrýt text</button><button class="big3" id="wgo">Pauza</button><button class="sm" id="wnext">Další</button></div><p id="wnote"></p></div></div>
 <div id="end" hidden>
 <style>
 #end{min-height:100dvh;display:flex;flex-direction:column;text-align:center}#end .w:first-of-type{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-block:24px 8px}
@@ -159,6 +177,6 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 <div id="et"><div style="--k:#1e6e77"><span id="e1l"></span><b id="e1"></b></div><div style="--k:#5a4f79"><span>Body</span><b id="e2"></b></div><div style="--k:#b52a1d"><span>Série</span><b id="e3"></b></div></div></div>
 <div class="w" style="padding-block:10px 18px"><button class="big3" id="econt">Pokračovat</button></div></div>
 <script>document.getElementById('rays').innerHTML=[...Array(12)].map((_,i)=>`<rect x="196" y="6" width="8" height="${i%2?26:40}" rx="4" fill="${['#f6c62d','#37a3ae','#f7b5a7'][i%3]}" transform="rotate(${i*30} 200 200)"/>`).join('')</script>
-<script src="data.js"></script><script src="lessons.js"></script><script src="pics.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="lessons.js"></script><script src="accent.js"></script><script src="pics.js"></script><script src="app.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>

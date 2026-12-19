@@ -10,3 +10,7 @@ window.LESSONS=[
 ];
 // Testy: číslo lekce, po které přijde test bez nápovědy. Další lekce se odemkne při 80 % a víc.
 window.TESTS=[4,7];
+// Příběhy ke čtení: po = po které lekci se odemknou; řádek ["s", japonsky s mezerami mezi dílky, česky]. Jen probraná látka.
+window.STORIES=[
+{id:1,po:4,t:'U rybníka',s:[["s", "こんにちは。 あい です。", "Dobrý den. Jsem Ai."], ["s", "いけ です。", "Tohle je rybník."], ["s", "あき です。", "Je podzim."], ["s", "かさ ですか。", "Je to deštník?"], ["s", "いいえ、 いす です。", "Ne, je to židle."], ["s", "そう ですか。", "Aha."]]},
+{id:2,po:7,t:'Kočka a pes',s:[["s", "ねこ です。", "Tohle je kočka."], ["s", "ねこは げんき です。", "Kočka se má dobře."], ["s", "ねこの かさは あおい です。", "Kočičin deštník je modrý."], ["s", "いぬの かさも あおい です。", "Psí deštník je také modrý."], ["s", "ねこの いえ ですか。", "Je to kočičí dům?"], ["s", "いいえ、 いぬの いえ です。", "Ne, je to psí dům."]]}];

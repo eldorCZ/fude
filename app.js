@@ -30,7 +30,7 @@ window.LESSONS.forEach(l=>{const L=CRAW.filter(x=>x.n===l.n&&!ALL[x.key]&&(x.mid
 const PN={'は':'は jako částice se čte wa a označuje téma věty','も':'も znamená také a nahrazuje は','の':'の spojuje dvě podstatná jména: A の B je B, které patří A','か':'か na konci dělá z věty otázku',[NIC]:'oznamovací věta končí です bez か'};
 /* podobné znaky, cvičí se ve dvojicích */
 const PAIRS=['さき','さち','ぬめ','ねれ','ねわ','れわ','るろ','はほ','ほま','けは','たな','あお','あめ','いり','いこ','こに','うつ','くへ','シツ','ソン','シン','ソリ','クタ','ウワ','コユ','チテ','ヌス','ノメ'];
-const TS=window.TESTS||[];
+const TS=window.TESTS||[],STO=window.STORIES||[];
 
 /* ---------- ukládání: prohlížeč + účet ---------- */
 const LS=window.FUDE_LS||'fude-v1';let st={i:{},k:{},d:{},c:{},x:{},xd:{},sets:{},pp:{},ts:{},o:{romaji:true,script:'h',t:0}},db=null,doc=null,timer=0,busy=false;
@@ -43,7 +43,7 @@ const merge=(a,b)=>{if(!b||typeof b!=='object')return a;
  for(const k in b.d||{})a.d[k]=Math.max(a.d[k]||0,+b.d[k]||0);
  for(const k in b.pp||{}){const v=b.pp[k];if(/^p:..$/.test(k)&&v&&(!a.pp[k]||v.t>a.pp[k].t))a.pp[k]={n:+v.n||0,ok:+v.ok||0,t:+v.t||0}}
  for(const k in b.ts||{})if(/^\d+$/.test(k))a.ts[k]=Math.max(a.ts[k]||0,Math.min(100,+b.ts[k]||0));
- for(const k in b.c||{})if(/^(l\d+-([abmsjrvdc]|done)|mig2|t\d+)$/.test(k)&&+b.c[k])a.c[k]=Math.min(a.c[k]||1e9,+b.c[k]);
+ for(const k in b.c||{})if(/^(l\d+-([abmsjrvdc]|done)|mig2|[ts]\d+)$/.test(k)&&+b.c[k])a.c[k]=Math.min(a.c[k]||1e9,+b.c[k]);
  if(b.o&&(b.o.t||0)>(a.o.t||0))a.o={romaji:!!b.o.romaji,furi:b.o.furi!==false,script:b.o.script==='k'?'k':'h',voice:b.o.voice==='mei'?'mei':'tel',t:+b.o.t};return a};
 try{merge(st,JSON.parse(localStorage.getItem(LS)||'null'))}catch(e){}
 // postup z náhledu (prosinec 2026) se jednou přelije do aplikace
@@ -107,12 +107,17 @@ function tab(){
    return les+`<section class="les tst"><header class="lh tl"><div><h2>Test</h2><p>Lekce ${tFrom(po)} až ${po}, bez nápovědy</p></div></header><div class="path" style="height:${ty+110}px"><button class="node ${ok?'done':c?'now':'off'}" data-go="test-${po}" style="left:calc(50% - 50px);top:${ty}px" aria-label="Test lekcí ${tFrom(po)} až ${po}${ok?', splněno':''}"><span class="disc">${svg('0 0 24 24',ICO.t,'ico')}</span>${c?'<b class="go">Začít test</b>':''}</button><p class="tinfo" style="top:${ty+8}px">${ok?`Splněno, nejlépe ${b} %.`:b?`Zatím nejlépe ${b} %. Na splnění je potřeba 80 %.`:'Asi 20 úloh ze všech dovedností. Na splnění je potřeba 80 %.'}${LN.some(x=>x.n>po)||ok?'':' Pak se odemkne další lekce.'}</p></div></section>`}).join('')+`<div class="more">${daruma(0)}<p>Lekce ${LN.at(-1).n+1} přibude, až ji uděláme v chatu.</p></div>`}
  if(T==='znaky'){const P=knownPairs();$('pairs').innerHTML=P.length?`<button class="pairb" data-go="dvojice"><span class="jp" lang="ja">${P[0][0]+'<i>/</i>'+P[0][1]}</span><span><strong>Podobné znaky</strong>${plur(P.length,'dvojice','dvojice','dvojic')}, které se snadno spletou</span></button>`:'';const s=st.o.script;[...$('script').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
   $('rows').innerHTML=ROWS.map(([c,r],i)=>`<button class="crow" data-go="${s+i}" aria-label="Řada ${r}">${LES[s+i].map(x=>`<span class="${ok(x)?'ok':has(x)?'tr':''}"><i class="jp" lang="ja">${x.ch}</i>${x.r}</span>`).join('')}</button>`).join('')}
+ if(T==='slova')$('stories').innerHTML=STO.map(o=>{const l=LN.find(x=>x.n===o.po),op=l&&eyes(l)>0,dn=st.c['s'+o.id];return `<button class="set story" data-story="${o.id}"${op?'':' disabled'}><span class="jp" lang="ja">${esc(o.s[1][1].split(' ')[0].replace(/[。、]/g,''))}</span><strong>${esc(o.t)}</strong><span>${op?(dn?'Přečteno ✓':plur(o.s.length,'věta','věty','vět')+' ke čtení'):`Odemkne se po lekci ${o.po}`}</span></button>`}).join('');
  if(T==='slova'){const S=Object.entries(st.sets).filter(([,v])=>!v.del).sort((a,b)=>a[1].t-b[1].t);$('sets').innerHTML=S.map(([id,v])=>{const I=v.i.map(k=>ALL[k]).filter(Boolean);return `<div class="set"><button class="sgo" data-go="sada-${id}" style="display:grid;gap:6px;text-align:left"${I.length?'':' disabled'}><span class="pics">${I.filter(x=>x.t==='w').slice(0,4).map(x=>pic(x.j)).join('')}</span><strong>${esc(v.n||'Bez názvu')}</strong><span>${plur(I.length,'položka','položky','položek')}</span></button><button class="sed" data-set="${id}">Upravit</button></div>`}).join('')+'<button class="set new" data-set="new">+ Nová sada</button>'}
  if(T==='slova')$('themes').innerHTML=THEMES.map(x=>{const L=LES[x[0]],n=L.filter(y=>ok(y)).length;return `<button class="th" data-go="${x[0]}">${pic(x[5])}<strong>${x[1]}</strong><span class="bar" role="img" aria-label="Zpaměti ${n} z ${L.length}"><i style="width:${n/L.length*100}%"></i></span></button>`}).join('');
  if(T==='ja'){const t=today(),wd=(new Date().getDay()+6)%7;$('week').innerHTML=['po','út','st','čt','pá','so','ne'].map((n,i)=>`<div${i===wd?' class="td"':''}>${match(st.d[t-wd+i]>0)}${n}</div>`).join('');
   {const it=[...new Set(LN.flatMap(l=>[...l.z].map(c=>'k:'+c).concat(l.s.map(j=>'w:'+j))))];$('skills').innerHTML=[['r','Čtení',it],['l','Poslech',it],['m','Mluvení',it.filter(k=>k[0]==='w')],['w','Psaní',it]].map(([s,n,L])=>{const c=L.filter(k=>rec(s,k)?.s>0).length;return `<div class="skr"><span>${n}</span><span class="bar"><i style="width:${L.length?c/L.length*100:0}%"></i></span><b>${c} z ${L.length} · úr. ${lvl(st.x[s])}</b></div>`}).join('')}
   $('shelf').innerHTML=LN.map(l=>`<div>${daruma(eyes(l))}Lekce ${l.n}</div>`).join('');$('romaji').checked=st.o.romaji;$('furi').checked=st.o.furi!==false;{const t=today(),w=[0,1,2,3,4,5,6].reduce((a,i)=>a+(st.xd[t-i]||0),0);$('xpt').textContent=`${xtot()} XP celkem, ${st.xd[t]||0} dnes, ${w} za posledních 7 dní.`}
   [...$('voice').children].forEach(b=>b.dataset.v&&b.setAttribute('aria-pressed',(b.dataset.v==='mei')===(st.o.voice==='mei')));$('vnote').textContent=jv?(st.o.voice==='mei'?'Mei je vestavěná a funguje i bez internetu, ale zní strojově.':`Hlas telefonu: ${jv.name}.`):'Telefon nemá japonský hlas, hraje Mei. Přidáš ho v Nastavení › Převod textu na řeč › Google › Nainstalovat hlasová data › japonština.'}}
+const MOR=k=>{const o=[];for(const c of k){if('ゃゅょぁぃぅぇぉャュョァィゥェォ'.includes(c)&&o.length)o[o.length-1]+=c;else o.push(c)}return o};
+/* melodický přízvuk: čára nad vysokými morami, šedé は ukazuje, jak pokračuje částice */
+const pitch=x=>{const a=window.ACC?.[x.j];if(a==null)return'';const m=MOR(x.k),H=i=>a===0?i>0:a===1?i===0:i>0&&i<a,q=[...m.map((c,i)=>[c,H(i)]),['は',a===0]];
+ return `<span class="pa" role="img" aria-label="Přízvuk: ${a===0?'hlas na konci neklesne':`hlas klesne po ${a}. moře`}">`+q.map(([c,h],i)=>`<i class="${[h?'h':'',h&&i&&!q[i-1][1]?'u':'',h&&q[i+1]&&!q[i+1][1]?'d':'',i===q.length-1?'pt':''].join(' ').trim()}" aria-hidden="true">${c}</i>`).join('')+'</span>'};
 const ruby=x=>x.j===x.k?esc(x.k):st.o.furi!==false?`<ruby>${esc(x.j)}<rt>${esc(x.k)}</rt></ruby>`:`${esc(x.k)}　${esc(x.j)}`;
 const knownC=c=>!!(st.i['k:'+c]||st.k['r|k:'+c]||st.k['l|k:'+c]),knownPairs=()=>PAIRS.filter(p=>[...p].every(knownC));
 const pItem=(p,tg)=>({x:{t:'p',key:'p:'+p,a:p[0],b:p[1],tg:tg||p[Math.random()*2|0]},plan:'p'});
@@ -121,7 +126,7 @@ function testQ(po){const L=LN.filter(l=>l.n>=tFrom(po)&&l.n<=po),C=shuf(uniq(L.f
  return shuf([...C.slice(0,4).map(c=>Q(kItem(c),'r')),...C.slice(4,7).map(c=>Q(kItem(c),'l')),...shuf(C).slice(0,3).map(c=>Q(kItem(c),'m')),...Wd.slice(0,3).map(w=>Q(wItem(w),'r')),...Wd.slice(3,5).map(w=>Q(wItem(w),[...w.k].length>1?'lb':'l')),...Cl.slice(0,3).map(x=>Q(x,'c')),...Pp.slice(0,2).map(p=>pItem(p))])}
 const tlab=x=>x.t==='c'?(x.p===NIC?'otázka, nebo ne':'částice '+x.p):x.t==='p'?x.a+' a '+x.b:nm(x.key);
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function theory(n){const l=LN.find(x=>x.n===n);$('thc').innerHTML=`<h2>Lekce ${l.n}</h2><p>${l.t}</p>`+(l.g?`<h3>Věty a výrazy</h3>${l.g.map(([a,b,c])=>`<div class="tw"><span class="jp" lang="ja">${a}</span><span><b>${esc(b)}</b>${esc(c)}</span></div>`).join('')}<p class="note">${esc(l.p)}</p>`:'')+`<h3>Znaky</h3>${[...l.z].map(c=>`<button class="tw" data-say="k:${c}"><span class="jp big" lang="ja">${c}</span><span><b>${ROM[c]}</b>${esc(MN[c]||'')}</span></button>`).join('')}<h3>Slova</h3>${l.s.map(word).map(w=>`<button class="tw" data-say="w:${w.j}"><span class="pp">${pic(w.j)}</span><span><b class="jp" lang="ja">${ruby(w)}</b>${w.r}, ${w.c}</span></button>`).join('')}`;$('thc').innerHTML+=`<h3>Rozhovor</h3><p class="note">Zkopíruj zadání, vlož ho do chatu s Claude a pokecejte japonsky jen s tím, co už umíš.</p><button class="big3 cp" data-talk="${l.n}">Zkopírovat zadání rozhovoru</button><p class="st" id="thmsg" role="status"></p>`;$('theory').showModal();$('theory').scrollTop=0}
+function theory(n){const l=LN.find(x=>x.n===n);$('thc').innerHTML=`<h2>Lekce ${l.n}</h2><p>${l.t}</p>`+(l.g?`<h3>Věty a výrazy</h3>${l.g.map(([a,b,c])=>`<div class="tw"><span class="jp" lang="ja">${a}</span><span><b>${esc(b)}</b>${esc(c)}</span></div>`).join('')}<p class="note">${esc(l.p)}</p>`:'')+`<h3>Znaky</h3>${[...l.z].map(c=>`<button class="tw" data-say="k:${c}"><span class="jp big" lang="ja">${c}</span><span><b>${ROM[c]}</b>${esc(MN[c]||'')}</span></button>`).join('')}<h3>Slova</h3><p class="note">Žlutá čára ukazuje melodii slova: pod čárou je hlas nízko, nad ní vysoko. Kde čára spadne, hlas klesne. Šedé は ukazuje, jak pokračuje částice za slovem.</p>${l.s.map(word).map(w=>`<button class="tw" data-say="w:${w.j}"><span class="pp">${pic(w.j)}</span><span><b class="jp" lang="ja">${ruby(w)}</b>${w.r}, ${w.c}${pitch(w)}</span></button>`).join('')}`;$('thc').innerHTML+=`<h3>Rozhovor</h3><p class="note">Zkopíruj zadání, vlož ho do chatu s Claude a pokecejte japonsky jen s tím, co už umíš.</p><button class="big3 cp" data-talk="${l.n}">Zkopírovat zadání rozhovoru</button><p class="st" id="thmsg" role="status"></p>`;$('theory').showModal();$('theory').scrollTop=0}
 
 function animate(ps,bag,ms,end){const quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;let t=0;ps.forEach(p=>{const l=p.getTotalLength();if(quiet)return;p.style.strokeDasharray=l+' 300';p.style.strokeDashoffset=l;p.style.opacity=0;bag.push(setTimeout(()=>{p.style.opacity=1;p.style.transition=`stroke-dashoffset ${ms}ms ease-in-out`;p.getBoundingClientRect();p.style.strokeDashoffset=0},t+60));t+=ms+130});if(end)bag.push(setTimeout(end,t+500))}
 
@@ -156,10 +161,15 @@ let au;const audio=()=>au||=Promise.all([ld('audio.js','CLIPS'),ld('lines.js','L
 const TTS=window.speechSynthesis;let jv=null;
 const pickV=()=>{const v=TTS?.getVoices().filter(v=>/^ja/i.test(v.lang))||[];jv=v.find(v=>/google/i.test(v.name))||v.find(v=>!v.localService)||v[0]||null;if(!$('tabs').hidden&&T==='ja')tab()};
 if(TTS){pickV();TTS.addEventListener?.('voiceschanged',pickV)}
-const spk=x=>{const t=x.t==='s'?x.s.replace(/＊/g,''):x.t==='k'?({'を':'お','ぢ':'じ','づ':'ず'}[x.h]||x.h):x.k;TTS.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=jv;u.lang='ja-JP';u.rate=.85;TTS.speak(u)};
-const say=x=>{say.a?.pause();if(st.o.voice!=='mei'&&jv)return Promise.resolve(spk(x));return audio().then(()=>{const b=x.t==='s'?window.LINES?.[x.s]:window.CLIPS?.[x.t==='k'?x.h:x.j];if(!b)return;say.a?.pause();say.a=new Audio('data:audio/mpeg;base64,'+b);say.a.play().catch(()=>{})})};
+const spkT=x=>x.t==='s'?x.s.replace(/＊/g,''):x.t==='k'?({'を':'お','ぢ':'じ','づ':'ず'}[x.h]||x.h):x.k;
+/* say vrátí slib, který se splní, až hlas domluví */
+const say=x=>new Promise(res=>{let ok=0;const done=()=>{if(!ok){ok=1;res()}};say.a?.pause();
+ if(st.o.voice!=='mei'&&jv){TTS.cancel();const u=new SpeechSynthesisUtterance(spkT(x));u.voice=jv;u.lang='ja-JP';u.rate=.85;u.onend=u.onerror=done;TTS.speak(u);setTimeout(done,9000);return}
+ audio().then(()=>{const b=x.t==='s'?window.LINES?.[x.s]:window.CLIPS?.[x.t==='k'?x.h:x.j];if(!b)return done();say.a?.pause();say.a=new Audio('data:audio/mpeg;base64,'+b);say.a.onended=say.a.onerror=done;say.a.play().catch(done)})});
+let cv=null;const pickC=()=>{cv=TTS?.getVoices().find(v=>/^cs/i.test(v.lang))||null};if(TTS){pickC();TTS.addEventListener?.('voiceschanged',pickC)}
+const czP=t=>new Promise(res=>{if(!TTS)return setTimeout(res,1800);let ok=0;const done=()=>{if(!ok){ok=1;res()}};TTS.cancel();const u=new SpeechSynthesisUtterance(t);if(cv)u.voice=cv;u.lang='cs-CZ';u.onend=u.onerror=done;TTS.speak(u);setTimeout(done,7000)});
 function start(q,step,test){ses={q:q.slice(),step,test:test||0,g:0,bad:[],n:q.length,t:Date.now(),ok:new Set,tr:new Set,was:step?lDone(step.l):false};ix=0;show('prac');load()}
-const show=k=>{['tabs','prac','end'].forEach(x=>$(x).hidden=x!==k);scrollTo(0,0)};
+const show=k=>{['tabs','prac','end','walk'].forEach(x=>$(x).hidden=x!==k);scrollTo(0,0)};
 function load(){micStop();kan=!!ses.q[ix].kan;$('more').hidden=true;$('t-hint').hidden=$('t-more').hidden=!!ses.test;$('prac').classList.toggle('q',isQ(plan()));if(isQ(plan()))return openQ();open(plan()==='t'?0:plan()==='m'?2:st.i[key()]?.s>0?2:0)}
 function open(m){t0=Date.now();errs=[];res='';mode=m;$('typed').value='';reset();msg(mode===2?'':'Začni u žluté tečky.')}
 function reset(){stopAn();cells=chars().map(()=>[]);cur=0;miss=0;row=0;fin=false;$('sheet').className='';draw()}
@@ -233,7 +243,7 @@ function openQ(){if(plan()==='d')return openD();if(plan()==='c'||plan()==='p')re
  $('ptitle').textContent={r:k?'Jak se to čte?':'Co to znamená?',l:'Co slyšíš?',lb:'Slož, co slyšíš',v:'Řekni to nahlas'}[p];
  $('who').innerHTML=p==='v'&&!k?`<span class="pp">${pic(x.j)}</span>`:daruma(ses.step?eyes(ses.step.l):1);
  $('w1').innerHTML=p==='r'?esc(k?x.ch:x.k):p==='v'?ruby(x):'';$('w1').hidden=!$('w1').textContent;
- $('w3').textContent=p==='v'&&st.o.romaji?x.r:'';$('w4').textContent=p==='v'?x.c:p==='r'?'':'Pusť si to znovu tlačítkem.';$('snd').hidden=p==='r';
+ $('w3').innerHTML=p==='v'&&!k?(st.o.romaji?esc(x.r)+' ':'')+pitch(x):'';$('w4').textContent=p==='v'?x.c:p==='r'?'':'Pusť si to znovu tlačítkem.';$('snd').hidden=p==='r';
  if(p==='r'){ans=k?x.r:x.c;opts=shuf([ans,...others(ans,k?CH.length>3?CH.map(c=>ROM[c]):[...CH.map(c=>ROM[c]),...Object.values(ROM)]:WD.length>3?WD.map(w=>w.c):[...WD.map(w=>w.c),...W.map(w=>w.c)])])}
  if(p==='l'){jp=true;ans=k?x.ch:x.k;opts=shuf([ans,...others(ans,k?(CH.length>3?CH:[...CH,...Object.keys(ROM)]).map(kch):WD.length>3?WD.map(w=>w.k):[...WD.map(w=>w.k),...W.map(w=>w.k)])])}
  if(opts){qa={p,ans,opts,sel:-1};h=`<div class="opts">${opts.map((o,i)=>`<button class="opt${jp?' jp':''}" data-o="${i}" aria-pressed="false"${jp?' lang="ja"':''}>${esc(o)}</button>`).join('')}</div><div class="qact"><button class="big3" id="qcheck" disabled>Zkontrolovat</button></div>`}
@@ -310,6 +320,38 @@ function talk(n){const L=LN.filter(l=>l.n<=n),l=L.at(-1),zs=uniq(L.flatMap(x=>[.
 async function copyTalk(n,m){const t=talk(n);try{await navigator.clipboard.writeText(t);m.textContent='Zkopírováno. Vlož to do chatu s Claude v projektu Japonština.'}catch(e){m.textContent='';const a=document.createElement('textarea');a.value=t;a.rows=6;a.readOnly=true;a.style.cssText='width:100%;margin-top:8px;font:14px/1.4 monospace;background:var(--bg);color:var(--ink);border:2px solid var(--l);border-radius:12px;padding:8px';m.replaceChildren('Kopírování se nepovedlo, zkopíruj text z pole:',a);a.select()}}
 $('xtalk').onclick=()=>{const n=(LN.filter(l=>eyes(l)>0).at(-1)||LN[0]).n;copyTalk(n,$('xtalkmsg'))};
 
+/* ---------- příběhy ke čtení ---------- */
+let sto=null,stok=0;
+function story(id){const o=STO.find(x=>x.id===id);if(!o)return;sto=o;$('thc').innerHTML=`<h2>${esc(o.t)}</h2><p class="note">Čti nahlas. Ťuknutím na větu uvidíš překlad. Mikrofon pustí větu a hned nahrává i tebe, potom přehraje tebe a vzor po sobě. Tomu se říká stínování.</p><button class="big3" id="splay" style="margin-top:12px">Přehrát celý příběh</button>${o.s.map((x,i)=>`<div class="sr" id="sr${i}"><button class="stx" data-si="${i}"><span class="jp" lang="ja">${esc(x[1])}</span><small hidden>${esc(x[2])}</small></button><button class="sm sb" data-sp="${i}" aria-label="Přehrát větu">${svg('0 0 24 24',ICO.r,'ico')}</button><button class="sm sb" data-sh="${i}" aria-label="Stínovat větu">${svg('0 0 24 24',ICO.v,'ico')}</button></div>`).join('')}<button class="big3" id="sdone" style="margin-top:18px">Přečteno</button><p class="st" id="smsg" role="status"></p>`;$('theory').showModal();$('theory').scrollTop=0}
+const sLine=i=>({t:'s',s:sto.s[i][1]});
+async function sAll(){const t=++stok;for(let i=0;i<sto.s.length;i++){if(t!==stok||!$('theory').open)return;document.querySelectorAll('.sr').forEach((r,j)=>r.classList.toggle('on',j===i));await say(sLine(i));await new Promise(r=>setTimeout(r,600))}document.querySelectorAll('.sr').forEach(r=>r.classList.remove('on'))}
+async function shadow(i,btn){if(mr&&mr.state==='recording'){mr.stop();return}stok++;const m=$('smsg');
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){m.textContent='Nahrávání tu nejde, opakuj větu nahlas po vzoru.';return say(sLine(i))}
+ try{mst=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){m.textContent='Mikrofon není povolený. Povol ho v prohlížeči, nebo opakuj nahlas bez nahrávání.';return}
+ const ch=[];mr=new MediaRecorder(mst);mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ mr.onstop=()=>{mst?.getTracks().forEach(t=>t.stop());mst=null;btn.classList.remove('rec');if(!ch.length||!$('theory').open)return;if(murl)URL.revokeObjectURL(murl);murl=URL.createObjectURL(new Blob(ch,{type:mr.mimeType}));m.textContent='Teď ty, potom vzor.';say.me=new Audio(murl);say.me.onended=()=>setTimeout(()=>say(sLine(i)),250);say.me.play().catch(()=>{})};
+ mr.start();btn.classList.add('rec');m.textContent='Mluv spolu se vzorem. Klepni znovu, až domluvíš.';say(sLine(i));setTimeout(()=>{if(mr?.state==='recording')mr.stop()},7000)}
+function sDoneF(){const k='s'+sto.id,first=!st.c[k];st.c[k]||=today();st.d[today()]=(st.d[today()]||0)+1;if(first)XP('r',10);save();$('smsg').textContent=first?'Přečteno, +10 XP.':'Přečteno. Body jsou jen za první přečtení.'}
+$('theory').addEventListener('close',()=>{stok++;micStop();if(!$('tabs').hidden&&T==='slova')tab()});
+
+/* ---------- poslech na procházku: česká otázka, pauza, japonská odpověď ---------- */
+let wk=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function walkQ(){const L=LN.filter(l=>eyes(l)>0),U=L.length?L:LN.slice(0,1),Wd=uniq(U.flatMap(l=>l.s)).map(word).map(w=>({x:wItem(w),cz:w.c.split(',')[0],jp:ruby(w),k:'w:'+w.j})),G=uniq(U.flatMap(l=>(l.g||[]).map(g=>g[0]+'|'+g[2]))).map(g=>g.split('|')).filter(g=>!g[0].includes('…')).map(([j,c])=>({x:{t:'s',s:j},cz:c.split(',')[0],jp:esc(j),k:''}));
+ const all=shuf([...Wd,...G]).sort((a,b)=>(a.k?rec('l',a.k)?.s||0:1)-(b.k?rec('l',b.k)?.s||0:1));return shuf(all.slice(0,15))}
+async function walk(){wk={q:walkQ(),i:0,tok:0,pause:false,txt:true,n:0};show('walk');$('wgo').textContent='Pauza';$('wnote').textContent=TTS?(cv?'Nech obrazovku zapnutou, po zhasnutí se poslech zastaví. Odpověz nahlas dřív, než zazní japonsky.':'Telefon nemá český hlas, otázku přečti z obrazovky. Přidáš ho v Nastavení › Převod textu na řeč.'):'Tenhle prohlížeč neumí mluvit, poslech na procházku tu nefunguje.';try{wk.lock=await navigator.wakeLock?.request('screen')}catch(e){}wrun()}
+function wdraw(rev){const e=wk.q[wk.i];if(!e)return;$('wpb').firstChild.style.width=(wk.i/wk.q.length*100)+'%';$('wst').textContent=`${wk.i+1} z ${wk.q.length}`;$('wcz').textContent=`Jak se řekne: ${e.cz}?`;$('wjp').innerHTML=rev&&wk.txt?e.jp:rev?'…':'';$('wcz').hidden=!wk.txt}
+function wring(on){const r=$('wring').firstChild;r.style.transition='none';r.style.width='0';if(on){r.getBoundingClientRect();r.style.transition='width 4s linear';r.style.width='100%'}}
+async function wrun(){const t=++wk.tok,alive=()=>wk&&wk.tok===t&&!wk.pause;
+ while(wk&&wk.i<wk.q.length){const e=wk.q[wk.i];wdraw(0);wring(0);await czP(`Jak se řekne: ${e.cz}?`);if(!alive())return;wring(1);await wait(4000);if(!alive())return;wdraw(1);await say(e.x);if(!alive())return;await wait(1200);if(!alive())return;await say(e.x);if(!alive())return;XP('l',2);wk.n++;st.d[today()]=(st.d[today()]||0)+1;await wait(1500);if(!alive())return;wk.i++}
+ if(wk&&wk.tok===t)wend()}
+const wstop=()=>{if(!wk)return;wk.tok++;TTS?.cancel();say.a?.pause();try{wk.lock?.release()}catch(e){}};
+function wend(){const n=wk.n;wstop();wk=null;$('ed').innerHTML=daruma(2);$('end').className='full';$('eh').textContent='Procházka hotová';$('ep').textContent='Japonštinu z uší dostaneš nejlíp tak, že odpověď řekneš nahlas dřív, než zazní.';$('e1l').textContent='Slyšeno';$('e1').textContent=plur(n,'položka','položky','položek');$('e2').textContent='+'+n*2;$('e3').textContent=days(streak());show('end');setTimeout(save,0)}
+$('wgo').onclick=()=>{if(!wk)return;wk.pause=!wk.pause;$('wgo').textContent=wk.pause?'Pokračovat':'Pauza';if(wk.pause){wk.tok++;TTS?.cancel();say.a?.pause();wring(0)}else wrun()};
+$('wnext').onclick=()=>{if(!wk)return;wk.tok++;TTS?.cancel();say.a?.pause();wk.i++;if(wk.i>=wk.q.length)return wend();if(wk.pause)wdraw(0);else wrun()};
+$('wtxt').onclick=()=>{if(!wk)return;wk.txt=!wk.txt;$('wtxt').textContent=wk.txt?'Skrýt text':'Ukázat text';$('wcz').hidden=!wk.txt;if($('wjp').innerHTML)$('wjp').innerHTML=wk.txt?wk.q[wk.i].jp:'…'};
+$('wx').onclick=()=>{const n=wk?.n||0;wstop();wk=null;save();go('slova')};
+
 /* ---------- vlastní sady ---------- */
 let sid=null;
 function setOpen(id){if(id==='new'){id='s'+Date.now().toString(36);st.sets[id]={n:'',i:[],t:Date.now()}}sid=id;const v=st.sets[id];$('sdh').textContent=v.n?'Upravit sadu':'Nová sada';$('sdn').value=v.n;
@@ -342,8 +384,8 @@ function ending(){if(ses.test){const po=ses.test,g=ses.g,n=ses.n,pc=Math.round(g
 $('econt').onclick=()=>go(T);
 
 /* ---------- ovládání ---------- */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-go]'),h=e.target.closest('[data-th]');if(b)go(b.dataset.go);if(h)theory(+h.dataset.th)});
-$('theory').addEventListener('click',e=>{const tk=e.target.closest('[data-talk]');if(tk)return copyTalk(+tk.dataset.talk,$('thmsg'));const b=e.target.closest('[data-say]');if(b)say(ALL[b.dataset.say]);if(e.target===$('theory')||e.target.closest('#thx'))$('theory').close()});
+$('tabs').addEventListener('click',e=>{const so=e.target.closest('[data-story]');if(so)return story(+so.dataset.story);const b=e.target.closest('[data-go]'),h=e.target.closest('[data-th]');if(b)go(b.dataset.go);if(h)theory(+h.dataset.th)});
+$('theory').addEventListener('click',e=>{const si=e.target.closest('[data-si]'),sp=e.target.closest('[data-sp]'),sh=e.target.closest('[data-sh]');if(si){const m=si.querySelector('small');m.hidden=!m.hidden;stok++;return say(sLine(+si.dataset.si))}if(sp){stok++;return say(sLine(+sp.dataset.sp))}if(sh)return shadow(+sh.dataset.sh,sh);if(e.target.closest('#splay'))return sAll();if(e.target.closest('#sdone'))return sDoneF();const tk=e.target.closest('[data-talk]');if(tk)return copyTalk(+tk.dataset.talk,$('thmsg'));const b=e.target.closest('[data-say]');if(b)say(ALL[b.dataset.say]);if(e.target===$('theory')||e.target.closest('#thx'))$('theory').close()});
 $('script').onclick=e=>{const b=e.target.closest('button');if(b){st.o={...st.o,script:b.dataset.s,t:Date.now()};save();tab()}};
 $('voice').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){st.o={...st.o,voice:b.dataset.v,t:Date.now()};save();tab()}say(ALL['w:'+(LN[0]?.s[0]||'愛')]||ALL['k:あ'])};
 $('furi').onchange=e=>{st.o={...st.o,furi:e.target.checked,t:Date.now()};save()};
@@ -357,12 +399,13 @@ const protocol=()=>{const L=lg.slice(-12),t=today(),wk=Object.entries(st.i).filt
  return tx+'\n\nJSON:\n'+JSON.stringify({v:1,pozn:'s = tahy po znacích, body [x,y] 0-109; e = odmítnuté tahy; i = [položka, stupeň 0-5, dní do opakování]',l:L,i:wk,dov:Object.entries(st.k).filter(([k])=>ALL[k.slice(2)]).map(([k,v])=>[k[0],nm(k.slice(2)),v.s,v.d-t])})};
 $('xlog').onclick=async()=>{if(!lg.length){$('xlogmsg').textContent='Zatím tu nic není. Nejdřív něco napiš.';return}const t=protocol(),c=$('xlogcode');try{await navigator.clipboard.writeText(t);c.hidden=true;$('xlogmsg').textContent='Zkopírováno. Vlož to do chatu.'}catch(e){c.value=t;c.hidden=false;c.select();$('xlogmsg').textContent='Kopírování se nepovedlo. Zkopíruj text z pole.'}};
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
-function route(){if(!$('tabs').hidden)pos[T]=scrollY;stopAn();micStop();if($('theory').open)$('theory').close();const h=location.hash.slice(1);
+function route(){if(!$('tabs').hidden)pos[T]=scrollY;stopAn();micStop();if(wk){wstop();wk=null}if($('theory').open)$('theory').close();const h=location.hash.slice(1);
  const s=LN.flatMap(steps).find(x=>x.key===h);
  if(s){const u=s.q.filter(e=>!qDone(e));return start(u.length?u:s.q,s)}
  if(LES[h]){const u=LES[h].filter(x=>!ok(x));return start((u.length?u:LES[h]).map(x=>({x,plan:'b',kan:false})))}
  if(h.startsWith('sada-')&&st.sets[h.slice(5)]){const I=st.sets[h.slice(5)].i.filter(k=>ALL[k]);if(I.length)return start(shuf(I.flatMap(k=>{const x=ALL[k],w=x.t==='w';const sk=(w?['w','r','l','m']:['w','r','l']).sort((a,b)=>(rec(a,k)?.s||0)-(rec(b,k)?.s||0))[0];return[{x,plan:sk==='w'?(st.i[k]?.s>0?'m':'b'):sk==='r'?'r':sk==='m'?'v':w&&[...x.k].length>1?'lb':'l'}]})))}
  if(h.startsWith('test-')&&TS.includes(+h.slice(5))&&LN.some(l=>l.n===+h.slice(5))){const q=testQ(+h.slice(5));if(q.length)return start(q,null,+h.slice(5))}
+ if(h==='prochazka')return walk();
  if(h==='dvojice'){const q=pairQ(knownPairs(),12);if(q.length)return start(q)}
  if(h==='opakovani'){const q=due().sort((a,b)=>(rec(...a)?.s||0)-(rec(...b)?.s||0)||Math.random()-.5).slice(0,20).map(([s,k])=>{const x=ALL[k];return s==='w'?{x,plan:'m',kan:k.startsWith('j:')}:{x,plan:s==='r'?(x.t==='c'?'c':'r'):s==='m'?'v':x.t==='w'&&[...x.k].length>1?'lb':'l'}}).sort(()=>Math.random()-.5);if(q.length)return start(q)}
  ses=null;T=['znaky','slova','ja'].includes(h)?h:'cesta';show('tabs');tab();
