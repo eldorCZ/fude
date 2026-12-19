@@ -50,6 +50,9 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 .tog{display:flex;justify-content:space-between;align-items:center;min-height:44px}.tog input{width:26px;height:26px;accent-color:var(--t)}
 #v-ja summary{min-height:44px;align-content:center;cursor:pointer;font-weight:800}#v-ja details p{font-size:15px;color:var(--mu)}#v-ja textarea{width:100%;margin:10px 0;font:16px/1.4 monospace;background:var(--bg);border:2px solid var(--l);border-radius:12px;padding:10px}.bs{display:flex;flex-wrap:wrap;gap:10px 8px;padding-bottom:6px}.st{color:var(--tt)!important;margin-top:6px}
 .cp{--c:var(--t);--d:var(--td)}#xlogmsg{text-align:center;min-height:22px;margin-bottom:10px}
+.pv{background:#4a2233;color:var(--rt);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}.skr{display:grid;grid-template-columns:5.5em 1fr 4.5em;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}.skr .bar{margin:0}.skr b{text-align:right;font-size:14px;color:var(--mu)}
+.node .ico{width:38px;fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}.off .ico{stroke:#a99fc2}
+.vn{font-size:14px;color:var(--mu);margin-top:10px;font-weight:500}
 .cr{font-size:14px;color:var(--mu);font-weight:500}.cr p{margin-bottom:8px}.cr a{color:inherit}
 </style>
 <header id="top"><div class="w" id="stats"></div></header>
@@ -59,9 +62,9 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 <div id="v-znaky" hidden><h2 class="tt">Znaky</h2><div class="seg" id="script" style="margin-bottom:16px"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div><div id="rows"></div></div>
 <div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><div id="themes"></div></div>
 <div id="v-ja" hidden><h2 class="tt">Já</h2>
-<div class="card"><h3>Tento týden</h3><div id="week"></div></div>
+<div class="card"><h3>Dovednosti</h3><div id="skills"></div></div><div class="card"><h3>Tento týden</h3><div id="week"></div></div>
 <div class="card"><h3>Moje darumy</h3><div id="shelf"></div></div>
-<div class="card"><label class="tog">Ukazovat u slovíček latinku<input type="checkbox" id="romaji"></label></div>
+<div class="card"><h3>Hlas</h3><div class="seg" id="voice"><button data-v="tel">Telefon</button><button data-v="mei">Mei</button><button aria-label="Přehrát ukázku">Ukázka</button></div><p id="vnote" class="vn"></p></div><div class="card"><label class="tog">Ukazovat u slovíček latinku<input type="checkbox" id="romaji"></label></div>
 <button class="big3 cp" id="xlog">Zkopírovat protokol pro Claude</button><textarea id="xlogcode" rows="3" readonly hidden aria-label="Protokol pro Claude" spellcheck="false"></textarea><p class="st" id="xlogmsg" role="status"></p>
 <details class="card"><summary>Přenést postup do jiného zařízení</summary><p>Zkopíruj kód, na druhém zařízení ho sem vlož a načti. Novější výsledky zůstanou zachované.</p><textarea id="xcode" rows="3" aria-label="Kód s postupem" spellcheck="false"></textarea><div class="bs"><button class="sm" id="xcopy">Zkopírovat můj postup</button><button class="sm" id="xload">Načíst vložený kód</button></div><p class="st" id="xmsg" role="status"></p></details>
 <div class="cr"><p id="sync">Postup se ukládá v tomto prohlížeči.</p><p>Tahy: <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. Hlas je syntetický: Open JTalk, HTS Voice „Mei“, Nagoya Institute of Technology, CC BY 3.0. Pomůcky ke znakům jsou jen paměťové háčky, nepopisují skutečný původ znaků.</p></div></div>
@@ -97,12 +100,21 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 #sheet{position:absolute;inset:auto 0 0;z-index:4;transform:translateY(105%);visibility:hidden;padding-block:16px 18px;background:#15474e;color:#e4fbfd;--c:#37a3ae;--d:#1b6570}#sheet.on{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.9,.3,1.1)}#sheet.bad{background:#5a1f2a;color:#ffe6e0;--c:var(--r);--d:var(--rd);fill:none;animation:none}
 #sheet .w{display:grid;gap:13px}#sr{display:flex;gap:14px;align-items:center;min-height:62px}#badge{flex:none;width:50px;height:50px;border-radius:50%;background:#fff6e6;color:var(--t);display:grid;place-items:center}#badge svg{width:30px}.bad #badge{color:var(--r)}#sh{font-size:22px;line-height:1.2}#st{font-size:15px}
 #sheet:not(.bad) .big3{color:#062428}
+#bub.big #w1{font-size:64px;line-height:1;padding:4px 14px}#quiz{width:100%;flex:1;display:flex;flex-direction:column;gap:16px;padding-top:6px}#prac:not(.q) #quiz,#prac.q #thumbs,#prac.q #padw,#prac.q #msg,#prac.q #tools{display:none!important}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opt{min-height:66px;border:2px solid var(--l);border-bottom-width:5px;border-radius:16px;background:var(--p);font-size:17px;font-weight:800;padding:8px 10px;line-height:1.25}.opt.jp{font-size:30px;font-weight:600}
+.opt[aria-pressed=true]{border-color:var(--tt);background:#1d3b4a;color:#d6f4f6}.opt.right{border-color:#37a3ae;background:var(--td);color:#fff}.opt.wrong{border-color:var(--r);background:#5a1f2a}
+#qslot{min-height:78px;border-bottom:2px solid var(--l);display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;padding-bottom:10px}#qbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{width:62px;height:64px;font-size:30px;border:2px solid var(--l);border-bottom-width:5px;border-radius:14px;background:var(--p)}.tile:disabled{opacity:.2}#qslot .tile{border-color:var(--tt)}
+.spk{display:grid;justify-items:center;gap:12px;padding-top:8px}.mic{width:112px;height:106px;border-radius:50%;background:var(--r);box-shadow:0 7px 0 var(--rd);display:grid;place-items:center}.mic .ico{width:50px;fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.mic.rec{background:#ff5a47;animation:pul 1s infinite}@keyframes pul{50%{box-shadow:0 7px 0 var(--rd),0 0 0 14px #ff5a4733}}
+#qst{text-align:center;font-size:15px;color:var(--mu);min-height:42px;max-width:320px}.spk .bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.qact{margin-top:auto;padding-bottom:2px}.rate{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;align-items:start}.rate .sm{min-height:54px}
+.big3:disabled{background:var(--l);box-shadow:0 5px 0 var(--edge);color:var(--mu)}
 @media(max-height:660px){#ptitle{display:none}#padw{--h:366px}#thumbs:not([hidden])+#padw{--h:420px}}
 </style>
 <div id="bar" class="w"><button id="close" aria-label="Zavřít lekci"><svg viewBox="0 0 24 24" width="26"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></button><div id="pbarw" role="img"><i id="pbar"></i></div></div>
 <div id="stage" class="w"><h2 id="ptitle"></h2>
 <div id="ask"><div id="who"></div><div id="bub"><button id="snd" aria-label="Přehrát výslovnost"><svg viewBox="0 0 24 24" width="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div><p id="w1" class="jp" lang="ja"></p><p id="w3"></p><p id="w4"></p></div></div></div>
-<div id="thumbs"></div><div id="padw"><svg id="pad" viewBox="0 0 109 109" aria-label="Plocha na psaní"></svg></div>
+<div id="quiz"></div><div id="thumbs"></div><div id="padw"><svg id="pad" viewBox="0 0 109 109" aria-label="Plocha na psaní"></svg></div>
 <p id="msg" role="status"></p>
 <div id="tools"><button class="sm" id="t-hint">Ukázat</button><button class="sm" id="t-undo">Zpět</button><button class="sm" id="t-clear">Smazat</button><button class="sm" id="t-more" aria-expanded="false">Víc</button></div>
 <button id="skip">Přeskočit</button></div>
