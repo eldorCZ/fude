@@ -48,6 +48,21 @@ svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weig
 #wcz{font-size:26px;font-weight:800;line-height:1.25}#wjp{font-size:44px;min-height:64px;line-height:1.3;color:var(--y)}
 #wring{width:70%;height:8px;border-radius:4px;background:var(--p);overflow:hidden}#wring i{background:var(--y)}
 .wctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;align-items:center}.wctl .sm{max-width:none;padding:4px 8px}#wnote{font-size:14px;color:var(--mu);text-align:center;min-height:20px}
+.daily{background:var(--p);border:2px solid var(--l);border-radius:18px;padding:14px 16px;margin-bottom:22px}.daily h3{font-size:17px;margin:0 0 10px;color:var(--y)}.daily.ok{border-color:var(--y)}.daily>p{font-size:14px;color:var(--mu);margin-top:8px}
+.dch{display:grid;grid-template-columns:1fr 70px 44px;gap:10px;align-items:center;font-size:15px;padding:5px 0}.dch b{text-align:right;font-size:14px;color:var(--mu)}.dch b svg{width:22px;color:var(--y)}.dch.ok span:first-child{color:var(--mu)}
+.dch .bar{height:10px;border-radius:5px;background:var(--l);overflow:hidden;display:block}.dch .bar i{display:block;height:100%;background:var(--y)}
+.kp{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:2px solid var(--l);font-size:15px}.kp .kg{width:76px;height:76px;background:var(--bg);border-radius:12px}.kp b{font-size:22px}.kp p{color:var(--mu);margin-top:4px;line-height:1.35}
+.kl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.kch{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--k);border-radius:10px;padding:2px 8px;font-size:14px}.kch b{font-size:18px;color:var(--k)}
+.game .gico{font-size:24px;color:var(--tt)}
+#game .w{min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding-block:10px 20px}#gbar{display:flex;align-items:center;gap:12px}#gbar b{flex:1;font-size:19px}#gs{color:var(--y);font-weight:800;font-size:17px}#gx{width:44px;height:44px;display:grid;place-items:center;color:var(--mu)}
+#gm{color:var(--mu);font-size:15px;text-align:center}
+.pex{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.gc{aspect-ratio:1/1.05;border-radius:16px;position:relative;perspective:600px}.gc>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:16px;backface-visibility:hidden;transition:transform .3s}
+.gc .bk{background:var(--r);box-shadow:0 5px 0 var(--rd);color:#ffd9d2;font-size:34px;font-family:'Klee One',serif}.gc .fc{background:var(--p);border:2px solid var(--l);transform:rotateY(180deg);font-size:20px;font-weight:800}.gc .fc .jp{font-size:40px;font-weight:600}.gc .fc svg{width:78%;border-radius:12px}
+.gc.up .bk{transform:rotateY(180deg)}.gc.up .fc{transform:none}.gc.ok .fc{border-color:var(--t);background:var(--td)}
+@media (prefers-reduced-motion:reduce){.gc>span{transition:none}}
+.gq{font-size:96px;text-align:center;line-height:1.1;padding:20px 0 0}.gsc{text-align:center;color:var(--mu);font-size:15px;margin-bottom:6px}
+.rc{display:grid;justify-items:center;gap:6px;padding:10px 0 16px}.rc .pp{width:96px;height:96px}.rc .pp svg{border-radius:18px}.rc p{font-size:40px}.rc mark{background:none;color:var(--y);border-bottom:3px solid var(--y)}.rc small{color:var(--mu);font-size:15px}
+.opt.ro{display:flex;align-items:center;gap:10px;text-align:left}.opt.ro .pp{width:44px;height:44px;flex:none}.opt.ro .pp svg{border-radius:10px}.opt.ro .jp{font-size:22px;font-weight:600}
 </style></head><body>
 <div id="tabs">
 <style>
@@ -98,7 +113,7 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 <h1 hidden>Fude</h1>
 <div id="v-cesta"></div>
 <div id="v-znaky" hidden><h2 class="tt">Znaky</h2><div id="pairs"></div><div class="seg" id="script" style="margin-bottom:16px"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div><div id="rows"></div></div>
-<div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><h3 class="st2">Poslech a čtení</h3><button class="pairb walkb" data-go="prochazka"><svg viewBox="0 0 24 24" class="wico" aria-hidden="true"><path d="M13 4.500a1.500 1.500 0 1 0 0-.1M10 21l2-6 3 3v3M9 11l3-3 3 2 3 1M12 8l-2 6-3 1"/></svg><span><strong>Na procházku</strong>Česká otázka, chvíle na odpověď, pak japonsky. Bez koukání do telefonu.</span></button><div id="stories" class="sgrid"></div><h3 class="st2">Moje sady</h3><div id="sets"></div><h3 class="st2">Témata</h3><div id="themes"></div></div>
+<div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><h3 class="st2">Poslech a čtení</h3><button class="pairb walkb" data-go="prochazka"><svg viewBox="0 0 24 24" class="wico" aria-hidden="true"><path d="M13 4.500a1.500 1.500 0 1 0 0-.1M10 21l2-6 3 3v3M9 11l3-3 3 2 3 1M12 8l-2 6-3 1"/></svg><span><strong>Na procházku</strong>Česká otázka, chvíle na odpověď, pak japonsky. Bez koukání do telefonu.</span></button><div id="stories" class="sgrid"></div><h3 class="st2">Hry</h3><div id="games" class="sgrid"></div><h3 class="st2">Moje sady</h3><div id="sets"></div><h3 class="st2">Témata</h3><div id="themes"></div></div>
 <div id="v-ja" hidden><h2 class="tt">Já</h2>
 <div class="card"><h3>Dovednosti</h3><p class="xpt" id="xpt"></p><div id="skills"></div></div><div class="card"><h3>Tento týden</h3><div id="week"></div></div>
 <div class="card"><h3>Moje darumy</h3><div id="shelf"></div></div>
@@ -165,6 +180,7 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 </div>
 
 <div id="walk" hidden><div class="w"><div id="wbar"><button id="wx" aria-label="Ukončit procházku"><svg viewBox="0 0 24 24" width="26"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button><div id="wpb"><i></i></div></div><p id="wst"></p><div id="wmain"><p id="wcz"></p><p id="wjp" class="jp" lang="ja"></p><div id="wring"><i></i></div></div><div class="wctl"><button class="sm" id="wtxt">Skrýt text</button><button class="big3" id="wgo">Pauza</button><button class="sm" id="wnext">Další</button></div><p id="wnote"></p></div></div>
+<div id="game" hidden><div class="w"><div id="gbar"><button id="gx" aria-label="Ukončit hru"><svg viewBox="0 0 24 24" width="26"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button><b id="gt"></b><span id="gs"></span></div><div id="gb"></div><p id="gm" role="status"></p></div></div>
 <div id="end" hidden>
 <style>
 #end{min-height:100dvh;display:flex;flex-direction:column;text-align:center}#end .w:first-of-type{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-block:24px 8px}
@@ -177,6 +193,6 @@ ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-ser
 <div id="et"><div style="--k:#1e6e77"><span id="e1l"></span><b id="e1"></b></div><div style="--k:#5a4f79"><span>Body</span><b id="e2"></b></div><div style="--k:#b52a1d"><span>Série</span><b id="e3"></b></div></div></div>
 <div class="w" style="padding-block:10px 18px"><button class="big3" id="econt">Pokračovat</button></div></div>
 <script>document.getElementById('rays').innerHTML=[...Array(12)].map((_,i)=>`<rect x="196" y="6" width="8" height="${i%2?26:40}" rx="4" fill="${['#f6c62d','#37a3ae','#f7b5a7'][i%3]}" transform="rotate(${i*30} 200 200)"/>`).join('')</script>
-<script src="data.js"></script><script src="lessons.js"></script><script src="accent.js"></script><script src="pics.js"></script><script src="app.js"></script>
+<script src="data.js"></script><script src="lessons.js"></script><script src="accent.js"></script><script src="kanji.js"></script><script src="pics.js"></script><script src="app.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>
