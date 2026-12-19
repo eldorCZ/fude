@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fude, náhled</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-192.png"><meta name="theme-color" content="#1f1a2e">
+<style>
+/* Daruma v noci: švestkový podklad, červená = teď, petrolejová = hotovo, žlutá = série. Tlačítka mají hranu a při stisku klesnou. */
+:root{color-scheme:dark;--bg:#1f1a2e;--p:#2d2642;--l:#453c5e;--edge:#15111f;--ink:#fff6e6;--mu:#bdb3d4;--r:#dd3a2a;--rd:#8c2017;--rt:#ff9d8e;--t:#26838d;--td:#15545b;--tt:#86dbe2;--y:#f6c62d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding:90px 0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.35 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,h3,b,strong{font-weight:800}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+svg{display:block}.jp{font-family:"Klee One","M PLUS Rounded 1c",serif;font-weight:600}
+.w{width:100%;max-width:520px;margin:0 auto;padding-inline:16px}
+.big3{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--c,var(--r));box-shadow:0 5px 0 var(--d,var(--rd));color:#fff;font-size:18px;font-weight:800;padding:8px 16px;margin-bottom:5px}
+.big3:active,.sm:active,.node:active .disc{transform:translateY(4px);box-shadow:0 1px 0 var(--d,var(--rd))}
+.sm{min-height:46px;padding:4px 15px;border-radius:13px;background:var(--p);border:2px solid var(--l);--d:var(--edge);box-shadow:0 4px 0 var(--d);font-size:15px;font-weight:800;white-space:nowrap}.sm:disabled{color:var(--mu)}
+.seg{display:flex;gap:4px;background:var(--p);border-radius:14px;padding:4px}.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:800;font-size:15px;color:var(--mu);padding:4px 8px}.seg button[aria-pressed=true]{background:var(--l);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="tabs">
+<style>
+#tabs{padding-bottom:170px}
+#top{position:sticky;top:0;z-index:5;background:var(--bg)}#stats{display:flex;justify-content:space-between;align-items:center;height:62px}
+#stats span{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800}#stats svg{width:36px;height:36px}#stats .match{width:17px;height:38px}.s1{color:var(--y)}
+.lh{display:flex;align-items:center;gap:12px;background:var(--r);box-shadow:0 5px 0 var(--rd);border-radius:18px;color:#fff;padding:12px 12px 13px 18px}.lh>div{flex:1}.lh h2{font-size:22px;line-height:1.2}
+.lh button{min-height:44px;padding:0 14px;border:2px solid #fff;border-radius:12px;background:#b52a1d;font-size:15px;font-weight:800}
+.path{position:relative;margin-top:8px}.les{margin-bottom:22px}
+.node{position:absolute;width:78px;margin-left:-39px;height:84px}.disc{display:grid;place-items:center;width:76px;height:70px;border-radius:50%;background:var(--n);box-shadow:0 7px 0 var(--d)}
+.node.done{--n:var(--t);--d:var(--td)}.node.now{--n:var(--r);--d:var(--rd)}.node.off{--n:#3b3353;--d:#292239}
+.node .gly{width:44px}.g{fill:none;stroke:#fff;stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round}.off .g{stroke:#a99fc2}
+.pp{display:block;border-radius:50%;overflow:hidden}.node .pp{width:48px;height:48px}.off .pp{opacity:.6}
+.now .disc{outline:6px solid #7a2a2a;outline-offset:6px}
+.nl{position:absolute;left:94px;top:22px;white-space:nowrap;text-align:left;font-size:16px;font-weight:800;color:var(--mu)}.nl.jp{font-size:21px;top:18px}.done .nl{color:var(--tt)}.now .nl{color:var(--ink);left:106px}.go{position:absolute;left:50%;bottom:calc(100% + 13px);transform:translateX(-50%);background:#fff6e6;color:#a3281b;border-radius:11px;padding:8px 15px;font-size:16px;white-space:nowrap}.go::after{content:"";position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg)}
+.dar{position:absolute;left:calc(50% + 60px);width:118px;text-align:center;font-size:14px;color:var(--mu);line-height:1.3;pointer-events:none}.dar svg{width:100px;margin:0 auto 6px}
+.more{display:flex;align-items:center;gap:16px;background:var(--p);border-radius:18px;padding:16px;color:var(--mu)}.more svg{width:64px;flex:none;opacity:.75}
+#nav{position:fixed;inset:auto 0 0;z-index:6;background:var(--bg);border-top:2px solid var(--l)}#nav div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-block:8px 10px}
+#nav a{display:grid;justify-items:center;gap:1px;padding:6px 0 5px;border-radius:14px;color:var(--mu);text-decoration:none;font-size:13px;font-weight:800}#nav svg{width:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#nav a[aria-current=page]{background:#4a2233;color:var(--rt)}
+#duebar{position:fixed;inset:auto 0 84px;z-index:5}#duebar>div{display:flex;align-items:center;gap:12px}#duebar button{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;--c:var(--y);--d:#a37d0b;color:#33260a}#duebar b{background:#33260a;color:#fff6e6;border-radius:10px;padding:8px 14px;font-size:15px}
+.tt{font-size:26px;padding:8px 0 14px}
+.crow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;margin-bottom:12px}.crow span{display:grid;justify-items:center;background:var(--p);border:2px solid var(--l);border-bottom-width:5px;border-radius:14px;padding:7px 0 5px;font-size:14px;color:var(--mu)}.crow i{font-style:normal;font-size:29px;line-height:1.2;color:var(--ink)}.crow .ok{background:var(--td);border-color:var(--t);color:#d6f4f6}.crow .tr{border-color:var(--r)}
+#themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}.th{background:var(--p);border:2px solid var(--l);border-bottom-width:6px;border-radius:18px;padding:10px;text-align:left;font-size:18px}.th svg{width:100%;border-radius:11px;margin-bottom:9px}.bar{display:block;height:12px;border-radius:6px;background:var(--l);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#37a3ae;border-radius:6px}
+.card{background:var(--p);border-radius:18px;padding:16px;margin-bottom:14px}.card h3{font-size:18px;margin-bottom:12px}
+#week{display:flex;justify-content:space-between}#week div{display:grid;justify-items:center;font-size:14px;color:var(--mu)}#week .td{color:var(--y)}#week svg{width:24px;height:54px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:12px}#shelf div{text-align:center;font-size:14px}#shelf svg{width:68px;margin:0 auto 4px}
+.tog{display:flex;justify-content:space-between;align-items:center;min-height:44px}.tog input{width:26px;height:26px;accent-color:var(--t)}
+#v-ja summary{min-height:44px;align-content:center;cursor:pointer;font-weight:800}#v-ja details p{font-size:15px;color:var(--mu)}#v-ja textarea{width:100%;margin:10px 0;font:16px/1.4 monospace;background:var(--bg);border:2px solid var(--l);border-radius:12px;padding:10px}.bs{display:flex;flex-wrap:wrap;gap:10px 8px;padding-bottom:6px}.st{color:var(--tt)!important;margin-top:6px}
+.cp{--c:var(--t);--d:var(--td)}#xlogmsg{text-align:center;min-height:22px;margin-bottom:10px}
+.pv{background:#4a2233;color:var(--rt);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}.skr{display:grid;grid-template-columns:5.5em 1fr 4.5em;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}.skr .bar{margin:0}.skr b{text-align:right;font-size:14px;color:var(--mu)}
+.node .ico{width:38px;fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round}.off .ico{stroke:#a99fc2}
+.vn{font-size:14px;color:var(--mu);margin-top:10px;font-weight:500}
+.pv{background:#4a2233;color:var(--rt);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+#stats .s2{color:var(--tt)}
+.xpt{font-size:15px;color:var(--y);margin:-6px 0 12px}.skr{grid-template-columns:5.5em 1fr 6.5em!important}
+.st2{font-size:18px;margin:4px 0 10px;color:var(--mu)}#sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.set{background:var(--p);border:2px solid var(--l);border-bottom-width:6px;border-radius:18px;padding:12px;display:grid;gap:6px;text-align:left}.set strong{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.set span{font-size:14px;color:var(--mu)}.set .pics{display:flex;gap:4px}.set .pics svg{width:34px;height:34px;border-radius:8px}
+.set.new{border-style:dashed;place-content:center;justify-items:center;min-height:120px;color:var(--mu);font-size:16px}.sed{margin-top:2px;min-height:40px;border-radius:11px;background:var(--l);font-size:14px;font-weight:800}
+#setd{width:min(520px,100%);max-width:100%;max-height:90dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--p);color:var(--ink);padding:20px 18px 24px;overflow:auto}#setd::backdrop{background:#0f0c18cc}#setd h2{font-size:24px;margin-bottom:12px}
+.dx{float:right;width:44px;height:44px;border-radius:50%;background:var(--l);font-size:24px;line-height:1}.lbl{display:block;font-size:14px;color:var(--mu);margin-bottom:4px}#sdn{width:100%;min-height:48px;border:2px solid var(--l);border-radius:13px;background:var(--bg);padding:6px 14px;font-size:17px}
+.sdm{font-size:14px;color:var(--mu);margin:12px 0 8px}#sdl h4{font-size:15px;margin:14px 0 8px;color:var(--tt)}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 4px;border:2px solid var(--l);border-radius:13px;background:var(--bg);font-size:15px}.chip svg{width:32px;height:32px;border-radius:8px}.chip[aria-pressed=true]{border-color:var(--y);background:#3b3220}
+.sdb{display:flex;gap:10px;margin-top:18px}.sdb .big3{flex:1}
+ruby rt{font-size:.45em;color:var(--mu);font-family:"M PLUS Rounded 1c",sans-serif;font-weight:700}
+.cr{font-size:14px;color:var(--mu);font-weight:500}.cr p{margin-bottom:8px}.cr a{color:inherit}
+</style>
+<header id="top"><div class="w" id="stats"></div></header>
+<main class="w">
+<h1 hidden>Fude</h1>
+<div id="v-cesta"></div>
+<div id="v-znaky" hidden><h2 class="tt">Znaky</h2><div class="seg" id="script" style="margin-bottom:16px"><button data-s="h">Hiragana</button><button data-s="k">Katakana</button></div><div id="rows"></div></div>
+<div id="v-slova" hidden><h2 class="tt">Slovíčka</h2><h3 class="st2">Moje sady</h3><div id="sets"></div><h3 class="st2">Témata</h3><div id="themes"></div></div>
+<div id="v-ja" hidden><h2 class="tt">Já</h2>
+<p class="pv">Náhled. Na začátku si vzal tvůj postup, ale co tu uděláš, se do aplikace nepřenese.</p><div class="card"><h3>Dovednosti</h3><p class="xpt" id="xpt"></p><div id="skills"></div></div><div class="card"><h3>Tento týden</h3><div id="week"></div></div>
+<div class="card"><h3>Moje darumy</h3><div id="shelf"></div></div>
+<div class="card"><h3>Hlas</h3><div class="seg" id="voice"><button data-v="tel">Telefon</button><button data-v="mei">Mei</button><button aria-label="Přehrát ukázku">Ukázka</button></div><p id="vnote" class="vn"></p></div><div class="card"><label class="tog">Hiragana nad kandži<input type="checkbox" id="furi"></label></div><div class="card"><label class="tog">Ukazovat u slovíček latinku<input type="checkbox" id="romaji"></label></div>
+<button class="big3 cp" id="xlog">Zkopírovat protokol pro Claude</button><textarea id="xlogcode" rows="3" readonly hidden aria-label="Protokol pro Claude" spellcheck="false"></textarea><p class="st" id="xlogmsg" role="status"></p>
+<details class="card"><summary>Přenést postup do jiného zařízení</summary><p>Zkopíruj kód, na druhém zařízení ho sem vlož a načti. Novější výsledky zůstanou zachované.</p><textarea id="xcode" rows="3" aria-label="Kód s postupem" spellcheck="false"></textarea><div class="bs"><button class="sm" id="xcopy">Zkopírovat můj postup</button><button class="sm" id="xload">Načíst vložený kód</button></div><p class="st" id="xmsg" role="status"></p></details>
+<div class="cr"><p id="sync">Postup se ukládá v tomto prohlížeči.</p><p>Tahy: <a href="https://kanjivg.tagaini.net">KanjiVG</a>, Ulrich Apel, CC BY-SA 3.0. Hlas je syntetický: Open JTalk, HTS Voice „Mei“, Nagoya Institute of Technology, CC BY 3.0. Pomůcky ke znakům jsou jen paměťové háčky, nepopisují skutečný původ znaků.</p></div></div>
+</main>
+<div id="duebar" hidden><div class="w"><button class="big3" data-go="opakovani"><span id="duet"></span><b>Opakovat</b></button></div></div>
+<nav id="nav" aria-label="Hlavní"><div class="w">
+<a href="#cesta"><svg viewBox="0 0 24 24"><path d="M6 19C6 13 18 15 18 9.500C18 6 14 5 12 5"/><circle cx="6" cy="20" r="1.500"/><circle cx="11" cy="5" r="1.500"/></svg>Cesta</a>
+<a href="#znaky"><svg viewBox="0 0 24 24"><path d="M5 8H19M11 4C11 12 10 17 13 20M17 11C15 17 10 20 7 18.500C4 16 9 11 14 12C20 13 20 18 16 20"/></svg>Znaky</a>
+<a href="#slova"><svg viewBox="0 0 24 24"><path d="M4 6.500Q8 4.500 12 7V20Q8 17.500 4 19ZM20 6.500Q16 4.500 12 7V20Q16 17.500 20 19Z"/></svg>Slovíčka</a>
+<a href="#ja"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20C5 15 19 15 19.500 20"/></svg>Já</a></div></nav>
+</div>
+<dialog id="theory"><style>
+#theory{width:min(520px,100%);max-width:100%;max-height:88dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--p);color:var(--ink);padding:20px 18px 30px;overflow:auto}#theory::backdrop{background:#0f0c18cc}
+#theory h2{font-size:24px}#theory h3{font-size:17px;margin:20px 0 8px;color:var(--tt)}#thx{position:sticky;top:0;float:right;width:44px;height:44px;display:grid;place-items:center;background:var(--l);border-radius:50%}
+.tw{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;width:100%;text-align:left;padding:9px 0;border-top:2px solid var(--l);font-size:15px;font-weight:500}div.tw{grid-template-columns:1fr 1fr}.tw b{display:block;font-size:17px}.tw small{font-size:16px;color:var(--mu);margin-left:6px}.tw>.jp{font-size:19px}.tw>.big{font-size:38px;line-height:1.1}.tw .pp{width:50px;height:50px}.note{margin-top:8px;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px}
+</style><button id="thx" aria-label="Zavřít teorii"><svg viewBox="0 0 24 24" width="22"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button><div id="thc"></div></dialog>
+<dialog id="setd"><button id="sdx" class="dx" aria-label="Zavřít">×</button><h2 id="sdh">Sada</h2><label class="lbl" for="sdn">Název</label><input id="sdn" maxlength="40" autocomplete="off"><p class="sdm" id="sdm"></p><div id="sdl"></div><div class="bs sdb"><button class="sm" id="sddel">Smazat sadu</button><button class="big3" id="sdok">Hotovo</button></div></dialog>
+
+<div id="prac" hidden>
+<style>
+#prac{height:100dvh;min-height:560px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#bar{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:6px}#close{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center;color:var(--mu)}#pbarw{flex:1;height:18px;border-radius:9px;background:var(--l)}#pbar{display:block;height:18px;border-radius:9px;background:#37a3ae;padding:5px 9px;transition:width .35s}#pbar::after{content:"";display:block;height:4px;border-radius:2px;background:#9fe3e9}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+#ptitle{font-size:23px;align-self:start;line-height:1.2}
+#ask{display:flex;align-items:center;gap:14px;width:100%}#who{flex:none}#who svg{width:76px;height:76px}#who .pp{border-radius:16px}
+#bub{flex:0 1 auto;display:flex;align-items:center;gap:12px;border:2px solid var(--l);border-radius:18px;padding:9px 16px 9px 10px;min-height:76px}#snd{flex:none;width:48px;height:44px;border-radius:13px;background:var(--t);box-shadow:0 4px 0 var(--td);display:grid;place-items:center;color:#fff}#w1{font-size:25px;line-height:1.15}#w3{font-size:21px;line-height:1.15;color:var(--rt);font-weight:800}#w4{font-size:15px;line-height:1.3;color:var(--mu)}
+#thumbs{display:flex;gap:8px}#thumbs button{width:46px;height:46px;background:var(--p);border:2px solid var(--l);border-radius:11px}#thumbs button[aria-current=true]{border-color:var(--y)}#thumbs svg{width:100%}
+#padw{--h:414px;width:clamp(220px,calc(100dvh - var(--h)),min(100%,480px));aspect-ratio:1;background:var(--p);border:2px solid var(--l);border-bottom-width:6px;border-radius:24px;overflow:hidden}#thumbs:not([hidden])+#padw{--h:460px}
+#pad{width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.grid{stroke:#5d5279;stroke-width:.6;stroke-dasharray:2 2}.model{fill:none;stroke-linecap:round;stroke-linejoin:round}.ghost{stroke:#564b72;stroke-width:6.500}.ok{stroke:#e2503f;stroke-width:8.500}.ink{fill:var(--ink)}.dot{fill:var(--y)}.num{font:800 5.500px "M PLUS Rounded 1c",sans-serif;fill:#33260a;text-anchor:middle}.anim{stroke:#4fc0cb;stroke-width:6.500}.bad{fill:#4fc0cb;animation:bad .6s forwards}@keyframes bad{to{opacity:0}}
+#msg{min-height:40px;display:grid;align-items:center;text-align:center;font-size:15px;line-height:1.3;color:var(--y)}
+#tools{display:flex;gap:8px}#skip{min-height:44px;padding:0 20px;color:var(--mu);font-weight:800;margin:0 0 6px}
+#more{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--p);border-radius:24px 24px 0 0;border-top:2px solid var(--l);padding-block:20px 24px}#more .w{display:grid;gap:14px}#typew{display:flex;gap:8px}#typed{flex:1;min-height:48px;border:2px solid var(--l);border-radius:13px;background:var(--bg);padding:6px 14px;font-size:17px}#tmsg{font-size:15px;color:var(--tt)}#more .seg{background:var(--bg)}
+#sheet{position:absolute;inset:auto 0 0;z-index:4;transform:translateY(105%);visibility:hidden;padding-block:16px 18px;background:#15474e;color:#e4fbfd;--c:#37a3ae;--d:#1b6570}#sheet.on{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.9,.3,1.1)}#sheet.bad{background:#5a1f2a;color:#ffe6e0;--c:var(--r);--d:var(--rd);fill:none;animation:none}
+#sheet .w{display:grid;gap:13px}#sr{display:flex;gap:14px;align-items:center;min-height:62px}#badge{flex:none;width:50px;height:50px;border-radius:50%;background:#fff6e6;color:var(--t);display:grid;place-items:center}#badge svg{width:30px}.bad #badge{color:var(--r)}#sh{font-size:22px;line-height:1.2}#st{font-size:15px}
+#sheet:not(.bad) .big3{color:#062428}
+#bub.big #w1{font-size:64px;line-height:1;padding:4px 14px}#quiz{width:100%;flex:1;display:flex;flex-direction:column;gap:16px;padding-top:6px}#prac:not(.q) #quiz,#prac.q #thumbs,#prac.q #padw,#prac.q #msg,#prac.q #tools{display:none!important}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opt{min-height:66px;border:2px solid var(--l);border-bottom-width:5px;border-radius:16px;background:var(--p);font-size:17px;font-weight:800;padding:8px 10px;line-height:1.25}.opt.jp{font-size:30px;font-weight:600}
+.opt[aria-pressed=true]{border-color:var(--tt);background:#1d3b4a;color:#d6f4f6}.opt.right{border-color:#37a3ae;background:var(--td);color:#fff}.opt.wrong{border-color:var(--r);background:#5a1f2a}
+#qslot{min-height:78px;border-bottom:2px solid var(--l);display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;padding-bottom:10px}#qbank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tile{width:62px;height:64px;font-size:30px;border:2px solid var(--l);border-bottom-width:5px;border-radius:14px;background:var(--p)}.tile:disabled{opacity:.2}#qslot .tile{border-color:var(--tt)}
+.spk{display:grid;justify-items:center;gap:12px;padding-top:8px}.mic{width:112px;height:106px;border-radius:50%;background:var(--r);box-shadow:0 7px 0 var(--rd);display:grid;place-items:center}.mic .ico{width:50px;fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.mic.rec{background:#ff5a47;animation:pul 1s infinite}@keyframes pul{50%{box-shadow:0 7px 0 var(--rd),0 0 0 14px #ff5a4733}}
+#qst{text-align:center;font-size:15px;color:var(--mu);min-height:42px;max-width:320px}.spk .bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chat{max-height:34dvh;overflow:auto;display:flex;flex-direction:column;gap:8px}.la,.lb{display:flex;gap:8px;align-items:flex-end}.la svg{width:38px;flex:none}.la p,.lb p{background:var(--p);border:2px solid var(--l);border-radius:16px 16px 16px 4px;padding:7px 12px;max-width:80%}.lb{justify-content:flex-end}.lb p{background:var(--td);border-color:var(--t);border-radius:16px 16px 4px 16px}.chat .jp{display:block;font-size:19px;line-height:1.3}.chat small{display:block;font-size:13px;color:var(--mu);font-weight:500}
+.dask{display:flex;gap:12px;align-items:center;border:2px dashed var(--l);border-radius:16px;padding:9px 12px}.dask .pp{width:52px;height:52px;flex:none;border-radius:12px}.dask p{font-size:17px;line-height:1.3}.dask small{display:block;font-size:13px;color:var(--y)}
+.tile.wt{width:auto;min-width:54px;padding:0 12px;font-size:21px;height:54px}.drow{display:flex;gap:10px;align-items:start}.drow .big3{flex:1}.drow .sm{min-height:54px;max-width:150px;white-space:normal;line-height:1.15}#prac.q:has(.chat) #ask{display:none}
+.qact{margin-top:auto;padding-bottom:2px}.rate{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;align-items:start}.rate .sm{min-height:54px}
+.big3:disabled{background:var(--l);box-shadow:0 5px 0 var(--edge);color:var(--mu)}
+@media(max-height:660px){#ptitle{display:none}#padw{--h:366px}#thumbs:not([hidden])+#padw{--h:420px}}
+</style>
+<div id="bar" class="w"><button id="close" aria-label="Zavřít lekci"><svg viewBox="0 0 24 24" width="26"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg></button><div id="pbarw" role="img"><i id="pbar"></i></div></div>
+<div id="stage" class="w"><h2 id="ptitle"></h2>
+<div id="ask"><div id="who"></div><div id="bub"><button id="snd" aria-label="Přehrát výslovnost"><svg viewBox="0 0 24 24" width="24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9q2 3 0 6M18.500 6.500q4 5.500 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div><p id="w1" class="jp" lang="ja"></p><p id="w3"></p><p id="w4"></p></div></div></div>
+<div id="quiz"></div><div id="thumbs"></div><div id="padw"><svg id="pad" viewBox="0 0 109 109" aria-label="Plocha na psaní"></svg></div>
+<p id="msg" role="status"></p>
+<div id="tools"><button class="sm" id="t-hint">Ukázat</button><button class="sm" id="t-undo">Zpět</button><button class="sm" id="t-clear">Smazat</button><button class="sm" id="t-more" aria-expanded="false">Víc</button></div>
+<button id="skip">Přeskočit</button></div>
+<div id="more" hidden><div class="w"><div id="modes" class="seg"><button data-m="0">Obtáhnout</button><button data-m="1">Jen začátky</button><button data-m="2">Zpaměti</button></div><button class="sm" id="t-kan"></button><form id="typew"><input id="typed" aria-label="Napiš slovo na klávesnici" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="slovo na klávesnici"><button class="sm">Ověřit</button></form><p id="tmsg" role="status"></p><button class="sm" id="mclose" onclick="document.getElementById('more').hidden=true">Zavřít</button></div></div>
+<div id="sheet" role="status"><div class="w"><div id="sr"><span id="badge"></span><div><p id="sh" style="font-weight:800"></p><p id="st"></p></div></div><button class="big3" id="next"></button></div></div>
+</div>
+
+<div id="end" hidden>
+<style>
+#end{min-height:100dvh;display:flex;flex-direction:column;text-align:center}#end .w:first-of-type{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-block:24px 8px}
+#eb{position:relative;width:min(300px,72vw,40dvh);aspect-ratio:1;display:grid;place-items:center}#rays{position:absolute;inset:0;width:100%}#ed svg{width:min(196px,47vw,26dvh);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}#end:not(.full) #rays{opacity:.35}@keyframes pop{from{transform:scale(.6) rotate(-14deg)}}
+.full .eye1{transform-origin:78px 54px;animation:eye .35s .55s backwards cubic-bezier(.2,1.8,.4,1)}@keyframes eye{from{transform:scale(0)}}
+#eh{font-size:31px;line-height:1.15;color:var(--rt)}#ep{font-size:17px;max-width:320px}
+#et{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}#et div{border-radius:17px;padding:3px;background:var(--k)}#et span{display:block;font-size:14px;font-weight:800;padding:5px 2px 6px}#et b{display:block;background:var(--bg);border-radius:14px;font-size:21px;padding:13px 2px}
+</style>
+<div class="w"><div id="eb"><svg id="rays" viewBox="0 0 400 400" aria-hidden="true"></svg><div id="ed"></div></div><div><h2 id="eh"></h2><p id="ep"></p></div>
+<div id="et"><div style="--k:#1e6e77"><span id="e1l"></span><b id="e1"></b></div><div style="--k:#5a4f79"><span>Body</span><b id="e2"></b></div><div style="--k:#b52a1d"><span>Série</span><b id="e3"></b></div></div></div>
+<div class="w" style="padding-block:10px 18px"><button class="big3" id="econt">Pokračovat</button></div></div>
+<script>document.getElementById('rays').innerHTML=[...Array(12)].map((_,i)=>`<rect x="196" y="6" width="8" height="${i%2?26:40}" rx="4" fill="${['#f6c62d','#37a3ae','#f7b5a7'][i%3]}" transform="rotate(${i*30} 200 200)"/>`).join('')</script>
+<script>window.FUDE_LS='fude-nahled-v1';window.FUDE_BASE='../';try{if(!localStorage.getItem('fude-nahled-v1')&&localStorage.getItem('fude-v1'))localStorage.setItem('fude-nahled-v1',localStorage.getItem('fude-v1'))}catch(e){}</script>
+<script src="../data.js"></script><script src="../lessons.js"></script><script src="../pics.js"></script><script src="app.js"></script>
+</body></html>
