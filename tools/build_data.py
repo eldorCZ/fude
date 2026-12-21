@@ -48,7 +48,16 @@ W="""あたま|頭|atama|hlava
 かく|書く|kaku|psát, kreslit
 いけ|池|ike|rybník
 こえ|声|koe|hlas
-いいえ|いいえ|iie|ne (odpověď)""".split('\n')
+いいえ|いいえ|iie|ne (odpověď)
+いく|行く|iku|jít
+ここ|ここ|koko|tady
+そこ|そこ|soko|tam (u tebe)
+あそこ|あそこ|asoko|tamhle (daleko)
+あした|明日|ashita|zítra
+なに|何|nani|co
+にほん|日本|nihon|Japonsko
+まえ|前|mae|před, předek
+まち|町|machi|město""".split('\n')
 W=[w.split('|') for w in W]
 H="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
 K=''.join(chr(ord(c)+96) for c in H)
