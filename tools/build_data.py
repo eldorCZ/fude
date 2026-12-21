@@ -83,7 +83,7 @@ W="""あたま|頭|atama|hlava
 よく|よく|yoku|často, dobře
 げつようび|月曜日|getsuyōbi|pondělí
 これ|これ|kore|tohle (u mě)
-それ|それ|sore|tamto (u tebe)
+それ|それ|sore|to (u tebe)
 あれ|あれ|are|támhleto
 どれ|どれ|dore|které
 だれ|誰|dare|kdo
