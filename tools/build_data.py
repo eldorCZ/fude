@@ -57,9 +57,109 @@ W="""あたま|頭|atama|hlava
 なに|何|nani|co
 にほん|日本|nihon|Japonsko
 まえ|前|mae|před, předek
-まち|町|machi|město""".split('\n')
+まち|町|machi|město
+がくせい|学生|gakusei|student
+ぎんこう|銀行|ginkō|banka
+ごご|午後|gogo|odpoledne
+かぐ|家具|kagu|nábytek
+かぞく|家族|kazoku|rodina
+じかん|時間|jikan|čas
+せんせい|先生|sensei|učitel
+ぜんぜん|全然|zenzen|vůbec (se záporem)
+どこ|どこ|doko|kde
+ともだち|友達|tomodachi|kamarád
+だいがく|大学|daigaku|univerzita
+どうぞ|どうぞ|dōzo|prosím (nabídka)
+ばんごう|番号|bangō|číslo
+ぼうし|帽子|bōshi|čepice
+ばんごはん|晩ご飯|bangohan|večeře
+たべもの|食べ物|tabemono|jídlo
+えんぴつ|鉛筆|enpitsu|tužka
+さんぽ|散歩|sanpo|procházka
+しんぱい|心配|shinpai|starost
+ゆき|雪|yuki|sníh
+やすみ|休み|yasumi|volno, přestávka
+ゆめ|夢|yume|sen
+よく|よく|yoku|často, dobře
+げつようび|月曜日|getsuyōbi|pondělí
+これ|これ|kore|tohle (u mě)
+それ|それ|sore|tamto (u tebe)
+あれ|あれ|are|támhleto
+どれ|どれ|dore|které
+だれ|誰|dare|kdo
+いくら|いくら|ikura|kolik (stojí)
+えん|円|en|jen
+わたし|私|watashi|já
+わかります|分かります|wakarimasu|rozumím
+のみます|飲みます|nomimasu|piju
+たべます|食べます|tabemasu|jím
+みます|見ます|mimasu|dívám se
+がっこう|学校|gakkō|škola
+しゃしん|写真|shashin|fotografie
+きょう|今日|kyō|dnes
+じゅう|十|jū|deset
+べんきょう|勉強|benkyō|učení
+ちょっと|ちょっと|chotto|trochu
+つづく|続く|tsuzuku|pokračovat
+びょういん|病院|byōin|nemocnice
+ひゃく|百|hyaku|sto
+おじさん|おじさん|ojisan|strýc
+コーヒー|コーヒー|kōhī|káva
+コート|コート|kōto|kabát
+トースト|トースト|tōsuto|topinka
+アイス|アイス|aisu|zmrzlina, led
+アイスコーヒー|アイスコーヒー|aisu kōhī|ledová káva
+エコ|エコ|eko|eko
+ケーキ|ケーキ|kēki|dort
+スキー|スキー|sukī|lyžování
+ココア|ココア|kokoa|kakao
+カート|カート|kāto|vozík
+セーター|セーター|sētā|svetr
+タクシー|タクシー|takushī|taxi
+サイト|サイト|saito|web
+ソース|ソース|sōsu|omáčka
+テニス|テニス|tenisu|tenis
+ノート|ノート|nōto|sešit
+ネクタイ|ネクタイ|nekutai|kravata
+テスト|テスト|tesuto|test
+ホース|ホース|hōsu|hadice
+ハート|ハート|hāto|srdce (symbol)
+マスク|マスク|masuku|rouška
+メモ|メモ|memo|poznámka
+カメラ|カメラ|kamera|fotoaparát
+ミス|ミス|misu|chyba
+ホテル|ホテル|hoteru|hotel
+ミルク|ミルク|miruku|mléko
+レモン|レモン|remon|citron
+ランチ|ランチ|ranchi|oběd
+レストラン|レストラン|resutoran|restaurace
+ユーモア|ユーモア|yūmoa|humor
+ワイン|ワイン|wain|víno
+ワンタン|ワンタン|wantan|wonton
+ゲーム|ゲーム|gēmu|hra
+ゴルフ|ゴルフ|gorufu|golf
+ガス|ガス|gasu|plyn
+ジーンズ|ジーンズ|jīnzu|džíny
+グラス|グラス|gurasu|sklenice
+バス|バス|basu|autobus
+ドア|ドア|doa|dveře
+デート|デート|dēto|rande
+ビール|ビール|bīru|pivo
+ダンス|ダンス|dansu|tanec
+パン|パン|pan|chleba
+ペン|ペン|pen|pero
+ポスト|ポスト|posuto|schránka
+ピアノ|ピアノ|piano|klavír
+プール|プール|pūru|bazén
+ピザ|ピザ|piza|pizza
+ゼロ|ゼロ|zero|nula
+シャツ|シャツ|shatsu|košile
+ジュース|ジュース|jūsu|džus
+コップ|コップ|koppu|sklenice, hrnek
+ベッド|ベッド|beddo|postel
+ショップ|ショップ|shoppu|obchod""".split('\n')
 W=[w.split('|') for w in W]
-H="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ"
+H="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽゃゅょっ"
 K=''.join(chr(ord(c)+96) for c in H)
 ch=set(H+K+''.join(w[0]+w[1] for w in W))
 S={}
@@ -74,8 +174,8 @@ def clip(text,key):
     x=np.concatenate([x/max(1,abs(x).max())*28000,np.zeros(2400)]).astype('<i2')
     o=subprocess.run(f'ffmpeg -v error -f s16le -ar {sr} -ac 1 -i - -ar 24000 -b:a 40k -f mp3 -'.split(),input=x.tobytes(),capture_output=True).stdout
     A[key]=base64.b64encode(o).decode()
-for i,c in enumerate(H): clip({'を':'オ','ぢ':'ジ','づ':'ズ'}.get(c,K[i]),c)
-kt=lambda s:''.join(chr(ord(c)+96) for c in s)
+for i,c in enumerate(H): clip({'を':'オ','ぢ':'ジ','づ':'ズ','ゃ':'ヤ','ゅ':'ユ','ょ':'ヨ','っ':'ッタ'}.get(c,K[i]),c)
+kt=lambda s:''.join(chr(ord(c)+96) if 'ぁ'<=c<='ん' else c for c in s)
 for k,j,r,cz in W:
     g=pyopenjtalk.g2p(j,kana=True).replace('’','')
     fj=pyopenjtalk.run_frontend(j); acc=[(f['pron'],f['acc'],f['mora_size']) for f in fj]
